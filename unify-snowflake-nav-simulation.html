@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unify — Snowflake NAV Oversight Simulation</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--sf-blue:#29B5E8;--sf-blue-dark:#1A9FD1;--sf-bg:#F7F8FA;--sf-sidebar:#1B2735;--sf-sidebar-hover:#263545;--sf-sidebar-active:#2E4358;--sf-white:#FFFFFF;--sf-text:#1E2A3A;--sf-text-light:#6E7A8A;--sf-border:#E2E6EB;--sf-editor-bg:#1E2530;--sf-editor-gutter:#161C24;--sf-line-num:#4A5568;--sf-keyword:#C792EA;--sf-function:#82AAFF;--sf-string:#C3E88D;--sf-comment:#546E7A;--sf-operator:#89DDFF;--sf-number:#F78C6C;--blue:#003B70;--blue-deep:#00264D;--blue-dark:#001A36;--blue-card:#002E5C;--red:#D9261C;--red-bright:#E8301F;--white:#FFFFFF;--gray-mid:#8FA3B8;--green:#0D8F4E;--green-light:#10B461;--amber:#DD7A01;--amber-bg:rgba(221,122,1,0.08);--red-bg:rgba(217,38,28,0.08)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Barlow',sans-serif;background:var(--blue-dark);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px}
+.top-bar{position:fixed;top:0;left:0;right:0;height:4px;background:var(--red);z-index:100}
+.page-header{text-align:center;padding:28px 0 32px;color:var(--white)}
+.page-header-logo{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:16px}
+.page-header-word{font-size:22px;font-weight:700}
+.page-header-badge{font-size:8px;font-weight:800;letter-spacing:2px;text-transform:uppercase;background:var(--red);padding:3px 8px;border-radius:4px;color:var(--white)}
+.page-title{font-size:20px;font-weight:300;color:rgba(255,255,255,0.7)}
+.page-title strong{font-weight:700;color:var(--white)}
+.simulation{display:flex;align-items:stretch;gap:0;max-width:1320px;width:100%;min-height:600px}
+/* Snowflake window */
+.sf-window{flex:0 0 500px;background:var(--sf-bg);border-radius:12px 0 0 12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 24px rgba(0,0,0,0.3);position:relative;z-index:2}
+.sf-titlebar{height:36px;background:#1B2230;display:flex;align-items:center;padding:0 12px;gap:8px}
+.sd{width:10px;height:10px;border-radius:50%;background:#FF5F56}.sd:nth-child(2){background:#FFBD2E}.sd:nth-child(3){background:#27C93F}
+.sf-titlebar-text{flex:1;text-align:center;font-size:11px;color:rgba(255,255,255,0.5);font-weight:600}
+.sf-topnav{height:48px;background:var(--sf-white);border-bottom:1px solid var(--sf-border);display:flex;align-items:center;padding:0 16px;gap:12px}
+.sf-logo{display:flex;align-items:center;gap:6px}
+.sf-logo-icon{font-size:20px}.sf-logo-text{font-size:15px;font-weight:700;color:var(--sf-text);letter-spacing:-0.3px}
+.sf-nav-divider{width:1px;height:24px;background:var(--sf-border)}
+.sf-nav-tabs{display:flex;gap:0;flex:1}
+.sf-nav-tab{padding:12px 14px;font-size:12px;font-weight:600;color:var(--sf-text-light);cursor:pointer;border-bottom:2px solid transparent}
+.sf-nav-tab.active{color:var(--sf-blue);border-bottom-color:var(--sf-blue)}
+.sf-user-pill{display:flex;align-items:center;gap:6px;margin-left:auto}
+.sf-user-avatar{width:26px;height:26px;border-radius:50%;background:var(--sf-blue);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white}
+.sf-user-name{font-size:12px;font-weight:600;color:var(--sf-text)}
+.sf-body{display:flex;flex:1}
+.sf-sidebar{width:180px;background:var(--sf-sidebar);display:flex;flex-direction:column;padding:8px 0;overflow:hidden}
+.sf-sidebar-section{padding:8px 12px 4px;font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.3)}
+.sf-sidebar-item{display:flex;align-items:center;gap:8px;padding:7px 12px;font-size:12px;color:rgba(255,255,255,0.6);cursor:pointer;transition:all 0.12s;border-left:3px solid transparent}
+.sf-sidebar-item:hover{background:var(--sf-sidebar-hover);color:rgba(255,255,255,0.9)}
+.sf-sidebar-item.active{background:var(--sf-sidebar-active);color:var(--sf-blue);border-left-color:var(--sf-blue);font-weight:600}
+.sf-sidebar-item .si{font-size:13px;opacity:0.6}.sf-sidebar-item.active .si{opacity:1}
+.sf-main{flex:1;display:flex;flex-direction:column}
+.sf-tab-bar{height:34px;background:#2A3240;display:flex;align-items:stretch;padding:0 8px;gap:2px;border-bottom:1px solid rgba(255,255,255,0.05)}
+.sf-tab{display:flex;align-items:center;gap:6px;padding:0 14px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.4);cursor:pointer;border-radius:6px 6px 0 0}
+.sf-tab.active{background:var(--sf-editor-bg);color:var(--sf-blue)}
+.sf-tab-dot{width:6px;height:6px;border-radius:50%}.sf-tab.active .sf-tab-dot{background:var(--sf-blue)}
+.sf-editor{background:var(--sf-editor-bg);flex:0 0 160px;display:flex;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.7;position:relative}
+.sf-gutter{width:44px;background:var(--sf-editor-gutter);padding:12px 0;text-align:right;padding-right:10px;color:var(--sf-line-num);font-size:11px;line-height:1.7;user-select:none;border-right:1px solid rgba(255,255,255,0.04)}
+.sf-code{flex:1;padding:12px 16px;color:#D4D4D4;white-space:pre;overflow:hidden}
+.sf-code .kw{color:var(--sf-keyword)}.sf-code .fn{color:var(--sf-function)}.sf-code .str{color:var(--sf-string)}.sf-code .cm{color:var(--sf-comment)}.sf-code .op{color:var(--sf-operator)}.sf-code .num{color:var(--sf-number)}
+.sf-cursor{display:inline-block;width:2px;height:15px;background:var(--sf-blue);animation:cursorBlink 1s step-end infinite;vertical-align:text-bottom;margin-left:1px}
+@keyframes cursorBlink{0%,50%{opacity:1}51%,100%{opacity:0}}
+.sf-run-bar{height:38px;background:#232B36;display:flex;align-items:center;padding:0 12px;gap:8px;border-top:1px solid rgba(255,255,255,0.04);border-bottom:1px solid rgba(255,255,255,0.04)}
+.sf-run-btn{display:flex;align-items:center;gap:5px;padding:5px 14px;border-radius:4px;background:var(--sf-blue);border:none;font-family:inherit;font-size:11px;font-weight:700;color:white;cursor:pointer}
+.sf-run-btn:hover{background:var(--sf-blue-dark)}
+.sf-run-status{font-size:11px;color:var(--sf-text-light);font-weight:500;transition:color 0.3s}
+.sf-run-status.running{color:var(--sf-blue)}.sf-run-status.success{color:var(--green-light)}
+.sf-run-time{margin-left:auto;font-size:10px;color:rgba(255,255,255,0.25);font-family:'JetBrains Mono',monospace}
+.sf-results{flex:1;background:var(--sf-white);overflow:auto;display:flex;flex-direction:column}
+.sf-results-header{display:flex;align-items:center;padding:8px 12px;gap:12px;border-bottom:1px solid var(--sf-border);font-size:11px;font-weight:600;color:var(--sf-text-light);background:#FAFBFC}
+.sf-results-tab{padding:4px 10px;border-radius:4px;cursor:pointer}.sf-results-tab.active{background:var(--sf-blue);color:white}
+.sf-results-count{margin-left:auto;font-size:10px;color:var(--sf-text-light);opacity:0;transition:opacity 0.4s}.sf-results-count.visible{opacity:1}
+.sf-table-wrap{flex:1;overflow:auto}
+.sf-table{width:100%;border-collapse:collapse;font-size:12px}
+.sf-table th{background:#F2F4F7;padding:7px 10px;text-align:left;font-weight:700;color:var(--sf-text);border-bottom:2px solid var(--sf-border);font-size:10px;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap;position:sticky;top:0}
+.sf-table td{padding:7px 10px;border-bottom:1px solid #F0F1F3;color:var(--sf-text);font-family:'JetBrains Mono',monospace;font-size:11px;white-space:nowrap}
+.sf-table tr{opacity:0;transition:opacity 0.3s}.sf-table tr.visible{opacity:1}
+.sf-table tr:hover td{background:#F8F9FB}
+.sf-table td.on-time{color:var(--green);font-weight:600}
+.sf-table td.at-risk{color:var(--amber);font-weight:600}
+.sf-table td.breached{color:var(--red);font-weight:600}
+.sf-empty-state{flex:1;display:flex;align-items:center;justify-content:center;color:var(--sf-text-light);font-size:13px;opacity:0.5}
+/* Flow bridge */
+.flow-bridge{flex:0 0 300px;background:var(--blue-deep);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 16px;position:relative;overflow:hidden}
+.flow-bridge::before{content:'';position:absolute;top:50%;left:0;right:0;height:4px;background:rgba(255,255,255,0.04);z-index:0}
+.flow-label-top{font-size:9px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--red);margin-bottom:20px;z-index:1}
+.flow-arrow{display:flex;align-items:center;gap:6px;font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;z-index:1;margin:14px 0;opacity:0;transition:opacity 0.4s}
+.flow-arrow.visible{opacity:1}.flow-arrow.right{color:var(--red)}.flow-arrow.left{color:var(--green-light)}.flow-arrow svg{opacity:0.6}
+.unify-cloud{width:200px;background:var(--blue-dark);border:2px solid rgba(217,38,28,0.3);border-radius:20px;padding:20px 16px;display:flex;flex-direction:column;align-items:center;position:relative;z-index:1;box-shadow:0 0 60px rgba(217,38,28,0.08)}
+.unify-cloud-logo{display:flex;flex-direction:column;align-items:center;margin-bottom:14px}
+.unify-cloud-word{font-size:18px;font-weight:700;color:var(--white)}
+.unify-cloud-sub{font-size:7px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--red)}
+.cloud-checks{display:flex;flex-direction:column;gap:5px;width:100%}
+.cloud-check{display:flex;align-items:center;gap:7px;padding:6px 9px;border-radius:5px;font-size:10px;font-weight:600;color:var(--gray-mid);background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);opacity:0.4;transition:all 0.4s}
+.cloud-check.active{opacity:1;color:var(--white)}
+.cloud-check.pass{border-color:rgba(13,143,78,0.3);background:rgba(13,143,78,0.08);color:var(--green-light);opacity:1}
+.cloud-check-icon{width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;background:rgba(255,255,255,0.06);flex-shrink:0;transition:background 0.4s}
+.cloud-check.pass .cloud-check-icon{background:var(--green);color:var(--white)}
+/* Agent panel */
+.agent-panel{flex:0 0 260px;background:var(--blue-card);border-radius:0 12px 12px 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 2px 24px rgba(0,0,0,0.3);position:relative;z-index:2}
+.agent-header{padding:20px 18px 14px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.agent-type{font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:6px}
+.agent-name{font-size:18px;font-weight:700;color:var(--white);display:flex;align-items:center;gap:8px}
+.agent-name .emoji{font-size:20px}
+.agent-desc{font-size:11px;color:var(--gray-mid);margin-top:4px;line-height:1.5}
+.agent-log{flex:1;padding:14px 18px;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
+.log-entry{display:flex;gap:8px;align-items:flex-start;opacity:0;transform:translateX(10px);transition:all 0.4s}
+.log-entry.visible{opacity:1;transform:translateX(0)}
+.log-time{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--gray-mid);opacity:0.5;white-space:nowrap;padding-top:2px;min-width:48px}
+.log-content{font-family:'JetBrains Mono',monospace;font-size:10px;line-height:1.5;color:rgba(255,255,255,0.7)}
+.log-content .highlight{color:var(--red-bright);font-weight:600}
+.log-content .success{color:var(--green-light);font-weight:600}
+.log-content .warn{color:var(--amber);font-weight:600}
+.log-content .data{color:var(--gray-mid)}
+.agent-status{padding:10px 18px;border-top:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;color:var(--gray-mid);transition:color 0.4s}
+.agent-status-dot{width:8px;height:8px;border-radius:50%;background:var(--gray-mid);transition:background 0.4s}
+.agent-status.active{color:var(--red-bright)}.agent-status.active .agent-status-dot{background:var(--red);animation:statusPulse 1s infinite}
+.agent-status.done{color:var(--green-light)}.agent-status.done .agent-status-dot{background:var(--green);animation:none}
+@keyframes statusPulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.controls{text-align:center;padding:28px 0 0}
+.btn-start{padding:14px 40px;border-radius:8px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;border:none;background:var(--red);color:var(--white);transition:all 0.2s;letter-spacing:0.5px}
+.btn-start:hover{background:var(--red-bright);transform:translateY(-1px);box-shadow:0 4px 16px rgba(217,38,28,0.3)}
+.btn-start:disabled{opacity:0.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-reset{padding:14px 32px;border-radius:8px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;border:2px solid rgba(255,255,255,0.12);background:transparent;color:var(--white);margin-left:12px;transition:all 0.2s}
+.btn-reset:hover{border-color:var(--red);background:rgba(217,38,28,0.06)}
+</style>
+</head>
+<body>
+<div class="top-bar"></div>
+<div class="page-header">
+  <div class="page-header-logo"><svg width="60" height="12" viewBox="0 0 60 12"><path d="M 6 10 Q 16 1 26 10" stroke="#D9261C" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M 18 10 Q 30 0 42 10" stroke="#D9261C" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.45"/></svg><div class="page-header-word">unify</div><div class="page-header-badge">Live Journey</div></div>
+  <div class="page-title"><strong>NAV Oversight</strong> — end-to-end through Snowflake</div>
+</div>
+<div class="simulation">
+  <div class="sf-window">
+    <div class="sf-titlebar"><div class="sd"></div><div class="sd"></div><div class="sd"></div><div class="sf-titlebar-text">Snowflake — Snowsight</div></div>
+    <div class="sf-topnav">
+      <div class="sf-logo"><div class="sf-logo-icon">❄️</div><div class="sf-logo-text">Snowflake</div></div><div class="sf-nav-divider"></div>
+      <div class="sf-nav-tabs"><div class="sf-nav-tab">Dashboards</div><div class="sf-nav-tab">Data</div><div class="sf-nav-tab active">Worksheets</div><div class="sf-nav-tab">Activity</div></div>
+      <div class="sf-user-pill"><div class="sf-user-avatar">JS</div><div class="sf-user-name">Jane Smith</div></div>
+    </div>
+    <div class="sf-body">
+      <div class="sf-sidebar">
+        <div class="sf-sidebar-section">Databases</div>
+        <div class="sf-sidebar-item"><span class="si">🗄</span> PROD_TRADES</div>
+        <div class="sf-sidebar-item active"><span class="si">🗄</span> UNIFY_AGENT</div>
+        <div class="sf-sidebar-item"><span class="si">🗄</span> FUND_ACCOUNTING</div>
+        <div class="sf-sidebar-item"><span class="si">🗄</span> RISK_ANALYTICS</div>
+        <div class="sf-sidebar-section" style="margin-top:8px;">Functions</div>
+        <div class="sf-sidebar-item"><span class="si">ƒ</span> TradeQuery()</div>
+        <div class="sf-sidebar-item" style="color:var(--sf-blue);font-weight:600;"><span class="si" style="opacity:1;">⬡</span> NAVOversight()</div>
+        <div class="sf-sidebar-item"><span class="si">ƒ</span> PortfolioSummary()</div>
+      </div>
+      <div class="sf-main">
+        <div class="sf-tab-bar">
+          <div class="sf-tab active"><div class="sf-tab-dot"></div>NAV Pricing SLA</div>
+          <div class="sf-tab"><div class="sf-tab-dot"></div>Untitled</div>
+        </div>
+        <div class="sf-editor">
+          <div class="sf-gutter">1
+2
+3
+4
+5
+6</div>
+          <div class="sf-code"><span class="cm">-- NAV Oversight: fund pricing SLA status</span>
+<span class="cm">-- Identity & entitlements passed automatically</span>
+
+<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> <span class="kw">TABLE</span><span class="op">(</span>
+  <span class="fn">UNIFY_AGENT.NAVOversight</span><span class="op">(</span>
+    <span class="str">as_of_date</span> <span class="op">=></span> <span class="str">'2026-02-12'</span>
+  <span class="op">)</span>
+<span class="op">);</span><span class="sf-cursor" id="cursor"></span></div>
+        </div>
+        <div class="sf-run-bar">
+          <button class="sf-run-btn" id="sfRunBtn" onclick="startSimulation()">▶ Run</button>
+          <div class="sf-run-status" id="sfRunStatus">Ready</div>
+          <div class="sf-run-time" id="sfRunTime"></div>
+        </div>
+        <div class="sf-results">
+          <div class="sf-results-header"><div class="sf-results-tab active">Results</div><div class="sf-results-tab">Query Profile</div><div class="sf-results-count" id="resultsCount">5 rows returned</div></div>
+          <div class="sf-table-wrap" id="tableWrap">
+            <div class="sf-empty-state" id="emptyState">Run the query to see results</div>
+            <table class="sf-table" id="resultsTable" style="display:none;">
+              <thead><tr class="visible"><th>FUND</th><th>SHARE_CLASS</th><th>NAV</th><th>SLA_DEADLINE</th><th>PRICED_AT</th><th>STATUS</th></tr></thead>
+              <tbody>
+                <tr id="r1"><td>Global Equity</td><td>Inst — A</td><td>$142.87</td><td>17:00 ET</td><td>16:42 ET</td><td class="on-time">✓ ON TIME</td></tr>
+                <tr id="r2"><td>Global Equity</td><td>Retail — B</td><td>$141.22</td><td>17:00 ET</td><td>16:58 ET</td><td class="at-risk">⚠ AT RISK</td></tr>
+                <tr id="r3"><td>EM Bond Fund</td><td>Inst — A</td><td>$98.41</td><td>17:30 ET</td><td>17:12 ET</td><td class="on-time">✓ ON TIME</td></tr>
+                <tr id="r4"><td>EM Bond Fund</td><td>Retail — C</td><td>$97.86</td><td>17:30 ET</td><td>—</td><td class="breached">✗ BREACHED</td></tr>
+                <tr id="r5"><td>US Money Market</td><td>Inst — A</td><td>$1.0000</td><td>16:00 ET</td><td>15:31 ET</td><td class="on-time">✓ ON TIME</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="flow-bridge">
+    <div class="flow-label-top">Connectivity Layer</div>
+    <div class="flow-arrow right" id="arrow-out"><svg width="20" height="10" viewBox="0 0 20 10"><path d="M0 5H14" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><path d="M11 2L16 5L11 8" stroke="currentColor" stroke-width="2" fill="none"/></svg>Identity + Query</div>
+    <div class="unify-cloud">
+      <div class="unify-cloud-logo"><svg width="50" height="10" viewBox="0 0 50 10"><path d="M 5 8 Q 14 1 23 8" stroke="#D9261C" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M 16 8 Q 26 0 38 8" stroke="#D9261C" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.45"/></svg><div class="unify-cloud-word">unify</div><div class="unify-cloud-sub">Connectivity Layer</div></div>
+      <div class="cloud-checks">
+        <div class="cloud-check" id="cc-1"><div class="cloud-check-icon">1</div>Verify identity token</div>
+        <div class="cloud-check" id="cc-2"><div class="cloud-check-icon">2</div>Validate IdP assertion</div>
+        <div class="cloud-check" id="cc-3"><div class="cloud-check-icon">3</div>Check entitlements</div>
+        <div class="cloud-check" id="cc-4"><div class="cloud-check-icon">4</div>Route to NAVOversight</div>
+        <div class="cloud-check" id="cc-5"><div class="cloud-check-icon">5</div>Return response</div>
+      </div>
+    </div>
+    <div class="flow-arrow left" id="arrow-in"><svg width="20" height="10" viewBox="0 0 20 10"><path d="M20 5H6" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><path d="M9 2L4 5L9 8" stroke="currentColor" stroke-width="2" fill="none"/></svg>Result returned</div>
+  </div>
+  <div class="agent-panel">
+    <div class="agent-header"><div class="agent-type">AI Agent</div><div class="agent-name"><span class="emoji">📋</span> NAVOversight</div><div class="agent-desc">Monitors NAV pricing across funds and share classes, tracks processing status against Pricing SLA deadlines, and flags at-risk or breached items.</div></div>
+    <div class="agent-log" id="agentLog"></div>
+    <div class="agent-status" id="agentStatus"><div class="agent-status-dot"></div>Idle — waiting for request</div>
+  </div>
+</div>
+<div class="controls"><button class="btn-start" id="btnStart" onclick="startSimulation()">▶ &nbsp;Run Simulation</button><button class="btn-reset" onclick="location.reload()">↻ &nbsp;Reset</button></div>
+<script>
+const agentLog=document.getElementById('agentLog'),agentStatus=document.getElementById('agentStatus');
+let running=false;
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+function addLog(t,h){const d=document.createElement('div');d.className='log-entry';d.innerHTML=`<div class="log-time">${t}</div><div class="log-content">${h}</div>`;agentLog.appendChild(d);agentLog.scrollTop=agentLog.scrollHeight;requestAnimationFrame(()=>d.classList.add('visible'))}
+function setCloudCheck(id,s){const el=document.getElementById(id);el.classList.remove('active','pass');el.classList.add(s);if(s==='pass')el.querySelector('.cloud-check-icon').textContent='✓'}
+function setAgentStatus(c,t){agentStatus.className='agent-status '+c;agentStatus.innerHTML=`<div class="agent-status-dot"></div>${t}`}
+function setRunStatus(c,t){const el=document.getElementById('sfRunStatus');el.className='sf-run-status '+c;el.textContent=t}
+
+async function startSimulation(){
+  if(running)return;running=true;
+  document.getElementById('btnStart').disabled=true;document.getElementById('sfRunBtn').disabled=true;
+  setRunStatus('running','Executing via Unify…');document.getElementById('cursor').style.display='none';
+  await wait(800);document.getElementById('arrow-out').classList.add('visible');await wait(600);
+  setCloudCheck('cc-1','active');await wait(700);setCloudCheck('cc-1','pass');
+  setCloudCheck('cc-2','active');await wait(600);setCloudCheck('cc-2','pass');await wait(400);
+  setCloudCheck('cc-3','active');setRunStatus('running','Verifying entitlements…');await wait(800);setCloudCheck('cc-3','pass');await wait(400);
+  setCloudCheck('cc-4','active');setAgentStatus('active','Receiving entitled request…');setRunStatus('running','Routing to NAVOversight agent…');await wait(600);setCloudCheck('cc-4','pass');await wait(300);
+
+  addLog('16:45:01','<span class="highlight">REQUEST</span> received from Unify');await wait(400);
+  addLog('16:45:01','Source: <span class="data">Snowflake Worksheet</span>');await wait(300);
+  addLog('16:45:01','User: <span class="data">Jane Smith (Azure AD)</span>');await wait(300);
+  addLog('16:45:01','Entitlement: <span class="data">NAV Read — All Funds ✓</span>');await wait(400);
+  setAgentStatus('active','Checking NAV status…');
+  addLog('16:45:02','As-of date: <span class="data">2026-02-12</span>');await wait(400);
+  addLog('16:45:02','Loading 3 funds, 5 share classes…');await wait(600);
+  setAgentStatus('active','Evaluating SLA compliance…');
+  addLog('16:45:03','Global Equity Inst-A: <span class="success">ON TIME</span>');await wait(300);
+  addLog('16:45:03','Global Equity Retail-B: <span class="warn">AT RISK</span> (2 min to SLA)');await wait(400);
+  addLog('16:45:04','EM Bond Inst-A: <span class="success">ON TIME</span>');await wait(300);
+  addLog('16:45:04','EM Bond Retail-C: <span class="highlight">BREACHED</span> (not priced)');await wait(400);
+  addLog('16:45:05','US MM Inst-A: <span class="success">ON TIME</span>');await wait(300);
+  addLog('16:45:05','<span class="success">RESPONSE</span> sent to Unify');await wait(400);
+
+  setCloudCheck('cc-5','active');setAgentStatus('done','Complete — 5 rows returned');await wait(600);
+  setCloudCheck('cc-5','pass');document.getElementById('arrow-in').classList.add('visible');await wait(500);
+
+  setRunStatus('success','✓ Query completed successfully');
+  document.getElementById('sfRunTime').textContent='Duration: 1.8s · Rows: 5';
+  document.getElementById('emptyState').style.display='none';
+  document.getElementById('resultsTable').style.display='table';
+  document.getElementById('resultsCount').classList.add('visible');
+  await wait(150);
+  for(let i=1;i<=5;i++){document.getElementById('r'+i).classList.add('visible');await wait(180);}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unify — Symphony User Journey Simulation</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Symphony palette */
+    --sym-navy: #0A1628;
+    --sym-sidebar: #0D1B2A;
+    --sym-sidebar-hover: #152238;
+    --sym-sidebar-active: #1B2D47;
+    --sym-topbar: #111E33;
+    --sym-chat-bg: #0F1923;
+    --sym-white: #FFFFFF;
+    --sym-text: #E0E6ED;
+    --sym-text-light: #7B8FA3;
+    --sym-border: #1E3048;
+    --sym-accent: #008ECC;
+    --sym-accent-light: #00AEEF;
+    --sym-user-bubble: #143050;
+    --sym-bot-bubble: #1A2940;
+    --sym-green-badge: #00C853;
+    /* Unify palette */
+    --blue: #003B70;
+    --blue-deep: #00264D;
+    --blue-dark: #001A36;
+    --blue-card: #002E5C;
+    --red: #D9261C;
+    --red-bright: #E8301F;
+    --white: #FFFFFF;
+    --gray-mid: #8FA3B8;
+    --green: #0D8F4E;
+    --green-light: #10B461;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--blue-dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px;
+  }
+
+  .top-bar { position: fixed; top: 0; left: 0; right: 0; height: 4px; background: var(--red); z-index: 100; }
+
+  /* ── Page header ── */
+  .page-header { text-align: center; padding: 28px 0 32px; color: var(--white); }
+
+  .page-header-logo { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 16px; }
+  .page-header-word { font-size: 22px; font-weight: 700; }
+  .page-header-badge { font-size: 8px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; background: var(--red); padding: 3px 8px; border-radius: 4px; color: var(--white); }
+  .page-title { font-size: 20px; font-weight: 300; color: rgba(255,255,255,0.7); }
+  .page-title strong { font-weight: 700; color: var(--white); }
+
+  /* ═══ MAIN LAYOUT ═══ */
+  .simulation { display: flex; align-items: stretch; gap: 0; max-width: 1320px; width: 100%; min-height: 580px; }
+
+  /* ═══════════════════════════════════════
+     SYMPHONY UI
+  ═══════════════════════════════════════ */
+  .sym-window {
+    flex: 0 0 460px;
+    background: var(--sym-chat-bg);
+    border-radius: 12px 0 0 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 24px rgba(0,0,0,0.4);
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Title bar */
+  .sym-titlebar {
+    height: 36px;
+    background: var(--sym-navy);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .sym-dot { width: 10px; height: 10px; border-radius: 50%; background: #FF5F56; }
+  .sym-dot:nth-child(2) { background: #FFBD2E; }
+  .sym-dot:nth-child(3) { background: #27C93F; }
+  .sym-titlebar-text { flex: 1; text-align: center; font-size: 11px; color: rgba(255,255,255,0.4); font-weight: 600; }
+
+  /* Top bar */
+  .sym-topbar {
+    height: 48px;
+    background: var(--sym-topbar);
+    border-bottom: 1px solid var(--sym-border);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 12px;
+  }
+
+  .sym-logo { display: flex; align-items: center; gap: 8px; }
+
+  .sym-logo-icon {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: linear-gradient(135deg, #008ECC, #00AEEF);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800; color: white;
+  }
+
+  .sym-logo-text { font-size: 15px; font-weight: 700; color: var(--sym-text); letter-spacing: -0.3px; }
+
+  .sym-nav-divider { width: 1px; height: 24px; background: var(--sym-border); }
+
+  .sym-search {
+    flex: 1; height: 30px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--sym-border);
+    border-radius: 6px;
+    padding: 0 12px;
+    font-size: 12px;
+    color: var(--sym-text-light);
+    outline: none;
+    font-family: inherit;
+  }
+
+  .sym-search::placeholder { color: rgba(255,255,255,0.2); }
+
+  .sym-user-pill { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+
+  .sym-user-avatar {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--sym-accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: white;
+    position: relative;
+  }
+
+  .sym-user-avatar::after {
+    content: ''; position: absolute; bottom: 0; right: 0;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--sym-green-badge);
+    border: 2px solid var(--sym-topbar);
+  }
+
+  .sym-user-name { font-size: 12px; font-weight: 600; color: var(--sym-text); }
+
+  /* Body */
+  .sym-body { display: flex; flex: 1; }
+
+  /* Sidebar — Rooms */
+  .sym-sidebar {
+    width: 200px;
+    background: var(--sym-sidebar);
+    border-right: 1px solid var(--sym-border);
+    display: flex;
+    flex-direction: column;
+    padding: 8px 0;
+    overflow: hidden;
+  }
+
+  .sym-sidebar-section {
+    padding: 10px 14px 6px;
+    font-size: 9px; font-weight: 800;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--sym-text-light); opacity: 0.5;
+  }
+
+  .sym-room {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 14px;
+    font-size: 13px; color: var(--sym-text-light);
+    cursor: pointer;
+    transition: background 0.12s;
+    border-left: 3px solid transparent;
+  }
+
+  .sym-room:hover { background: var(--sym-sidebar-hover); color: var(--sym-text); }
+
+  .sym-room.active {
+    background: var(--sym-sidebar-active);
+    color: var(--sym-accent-light);
+    border-left-color: var(--sym-accent);
+    font-weight: 600;
+  }
+
+  .sym-room-icon { font-size: 14px; opacity: 0.5; }
+  .sym-room.active .sym-room-icon { opacity: 1; }
+
+  .sym-room-unread {
+    margin-left: auto;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--sym-accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 800; color: white;
+  }
+
+  /* Chat area */
+  .sym-chat { flex: 1; display: flex; flex-direction: column; background: var(--sym-chat-bg); }
+
+  .sym-chat-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--sym-border);
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .sym-chat-header-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--sym-sidebar-active);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+
+  .sym-chat-header-name { font-size: 14px; font-weight: 700; color: var(--sym-text); }
+  .sym-chat-header-status { font-size: 11px; color: var(--sym-text-light); }
+
+  .sym-chat-header-members {
+    margin-left: auto;
+    font-size: 11px; color: var(--sym-text-light);
+    display: flex; align-items: center; gap: 4px;
+  }
+
+  /* Messages */
+  .sym-messages { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+
+  .msg { display: flex; gap: 10px; opacity: 0; transform: translateY(8px); transition: opacity 0.4s, transform 0.4s; }
+  .msg.visible { opacity: 1; transform: translateY(0); }
+
+  .msg-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; flex-shrink: 0; color: white;
+  }
+
+  .msg-avatar.user { background: #2A6478; }
+  .msg-avatar.bot { background: var(--red); }
+
+  .msg-body { flex: 1; }
+
+  .msg-name { font-size: 12px; font-weight: 700; color: var(--sym-text); margin-bottom: 3px; }
+  .msg-name span { font-weight: 400; color: var(--sym-text-light); font-size: 11px; margin-left: 6px; }
+
+  .msg-text {
+    font-size: 13px; color: var(--sym-text); line-height: 1.55;
+    padding: 10px 14px; border-radius: 4px 12px 12px 12px; max-width: 100%;
+  }
+
+  .msg-text.user-bubble { background: var(--sym-user-bubble); border: 1px solid rgba(0,142,204,0.15); }
+  .msg-text.bot-bubble { background: var(--sym-bot-bubble); border: 1px solid var(--sym-border); }
+
+  .msg-text .trade-result {
+    display: grid; grid-template-columns: auto 1fr;
+    gap: 3px 14px; margin-top: 10px; padding-top: 10px;
+    border-top: 1px solid var(--sym-border); font-size: 12px;
+  }
+
+  .msg-text .trade-result dt { color: var(--sym-text-light); font-weight: 600; }
+  .msg-text .trade-result dd { font-weight: 600; color: var(--sym-text); }
+  .msg-text .trade-result dd.settled { color: var(--green-light); }
+
+  .msg-text .verified-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(13,143,78,0.12); color: var(--green-light);
+    font-size: 10px; font-weight: 700; padding: 4px 10px;
+    border-radius: 4px; margin-top: 10px;
+  }
+
+  /* Typing indicator */
+  .typing-indicator { display: flex; gap: 4px; padding: 8px 14px; opacity: 0; transition: opacity 0.3s; }
+  .typing-indicator.visible { opacity: 1; }
+  .typing-indicator .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sym-accent); animation: typingBounce 1.2s infinite; }
+  .typing-indicator .dot:nth-child(2) { animation-delay: 0.15s; }
+  .typing-indicator .dot:nth-child(3) { animation-delay: 0.3s; }
+
+  @keyframes typingBounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.3; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+  /* Input */
+  .sym-input { padding: 12px 16px; border-top: 1px solid var(--sym-border); }
+
+  .sym-input-box {
+    display: flex; align-items: center;
+    border: 1px solid var(--sym-border); border-radius: 8px;
+    padding: 10px 14px; gap: 8px;
+    background: rgba(255,255,255,0.03);
+    transition: border-color 0.15s;
+  }
+
+  .sym-input-box:focus-within { border-color: var(--sym-accent); }
+
+  .sym-input-text { flex: 1; font-size: 13px; color: var(--sym-text-light); font-family: inherit; }
+
+  .sym-input-actions { display: flex; gap: 6px; }
+
+  .sym-input-btn {
+    width: 28px; height: 28px; border-radius: 6px;
+    border: none; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; cursor: pointer; transition: background 0.15s;
+  }
+
+  .sym-send-btn { background: var(--sym-accent); }
+  .sym-send-btn:hover { background: var(--sym-accent-light); }
+  .sym-attach-btn { background: rgba(255,255,255,0.06); color: var(--sym-text-light); }
+
+  /* ═══ FLOW BRIDGE ═══ */
+  .flow-bridge {
+    flex: 0 0 340px; background: var(--blue-deep);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 32px 20px; position: relative; overflow: hidden;
+  }
+
+  .flow-bridge::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 4px; background: rgba(255,255,255,0.04); z-index: 0; }
+
+  .flow-label-top { font-size: 9px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: var(--red); margin-bottom: 20px; z-index: 1; }
+
+  .unify-cloud {
+    width: 220px; background: var(--blue-dark);
+    border: 2px solid rgba(217,38,28,0.3); border-radius: 20px;
+    padding: 24px 20px; display: flex; flex-direction: column; align-items: center;
+    position: relative; z-index: 1; box-shadow: 0 0 60px rgba(217,38,28,0.08);
+  }
+
+  .unify-cloud-logo { display: flex; flex-direction: column; align-items: center; margin-bottom: 16px; }
+  .unify-cloud-word { font-size: 20px; font-weight: 700; color: var(--white); }
+  .unify-cloud-sub { font-size: 7px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--red); }
+
+  .cloud-checks { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+
+  .cloud-check {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 10px; border-radius: 6px;
+    font-size: 11px; font-weight: 600; color: var(--gray-mid);
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);
+    opacity: 0.4; transition: all 0.4s;
+  }
+
+  .cloud-check.active { opacity: 1; color: var(--white); }
+  .cloud-check.pass { border-color: rgba(13,143,78,0.3); background: rgba(13,143,78,0.08); color: var(--green-light); opacity: 1; }
+
+  .cloud-check-icon {
+    width: 18px; height: 18px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800;
+    background: rgba(255,255,255,0.06); flex-shrink: 0; transition: background 0.4s;
+  }
+
+  .cloud-check.pass .cloud-check-icon { background: var(--green); color: var(--white); }
+
+  .flow-arrow {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 9px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+    z-index: 1; margin: 16px 0; opacity: 0; transition: opacity 0.4s;
+  }
+
+  .flow-arrow.visible { opacity: 1; }
+  .flow-arrow.right { color: var(--red); }
+  .flow-arrow.left { color: var(--green-light); }
+  .flow-arrow svg { opacity: 0.6; }
+
+  /* ═══ AGENT PANEL ═══ */
+  .agent-panel {
+    flex: 0 0 280px; background: var(--blue-card);
+    border-radius: 0 12px 12px 0; display: flex; flex-direction: column;
+    overflow: hidden; box-shadow: 0 2px 24px rgba(0,0,0,0.3); position: relative; z-index: 2;
+  }
+
+  .agent-header { padding: 20px 20px 16px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .agent-type { font-size: 9px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--red); margin-bottom: 6px; }
+  .agent-name { font-size: 20px; font-weight: 700; color: var(--white); display: flex; align-items: center; gap: 8px; }
+  .agent-name .emoji { font-size: 22px; }
+  .agent-desc { font-size: 11px; color: var(--gray-mid); margin-top: 4px; line-height: 1.5; }
+
+  .agent-log { flex: 1; padding: 14px 20px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+
+  .log-entry { display: flex; gap: 8px; align-items: flex-start; opacity: 0; transform: translateX(10px); transition: all 0.4s; }
+  .log-entry.visible { opacity: 1; transform: translateX(0); }
+
+  .log-time { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--gray-mid); opacity: 0.5; white-space: nowrap; padding-top: 2px; min-width: 52px; }
+  .log-content { font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.5; color: rgba(255,255,255,0.7); }
+  .log-content .highlight { color: var(--red-bright); font-weight: 600; }
+  .log-content .success { color: var(--green-light); font-weight: 600; }
+  .log-content .data { color: var(--gray-mid); }
+
+  .agent-status {
+    padding: 12px 20px; border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 600; color: var(--gray-mid); transition: color 0.4s;
+  }
+
+  .agent-status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gray-mid); transition: background 0.4s; }
+  .agent-status.active { color: var(--red-bright); }
+  .agent-status.active .agent-status-dot { background: var(--red); animation: statusPulse 1s infinite; }
+  .agent-status.done { color: var(--green-light); }
+  .agent-status.done .agent-status-dot { background: var(--green); animation: none; }
+
+  @keyframes statusPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* Controls */
+  .controls { text-align: center; padding: 28px 0 0; }
+
+  .btn-start {
+    padding: 14px 40px; border-radius: 8px; font-family: inherit;
+    font-size: 14px; font-weight: 700; cursor: pointer; border: none;
+    background: var(--red); color: var(--white); transition: all 0.2s; letter-spacing: 0.5px;
+  }
+
+  .btn-start:hover { background: var(--red-bright); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(217,38,28,0.3); }
+  .btn-start:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .btn-reset {
+    padding: 14px 32px; border-radius: 8px; font-family: inherit;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    border: 2px solid rgba(255,255,255,0.12); background: transparent;
+    color: var(--white); margin-left: 12px; transition: all 0.2s;
+  }
+
+  .btn-reset:hover { border-color: var(--red); background: rgba(217,38,28,0.06); }
+</style>
+</head>
+<body>
+
+<div class="top-bar"></div>
+
+<div class="page-header">
+  <div class="page-header-logo">
+    <svg width="60" height="12" viewBox="0 0 60 12"><path d="M 6 10 Q 16 1 26 10" stroke="#D9261C" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M 18 10 Q 30 0 42 10" stroke="#D9261C" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.45"/></svg>
+    <div class="page-header-word">unify</div>
+    <div class="page-header-badge">Live Journey</div>
+  </div>
+  <div class="page-title"><strong>Trade Status Query</strong> — end-to-end through Symphony</div>
+</div>
+
+<div class="simulation">
+
+  <!-- ═══ SYMPHONY WINDOW ═══ -->
+  <div class="sym-window">
+    <div class="sym-titlebar">
+      <div class="sym-dot"></div><div class="sym-dot"></div><div class="sym-dot"></div>
+      <div class="sym-titlebar-text">Symphony</div>
+    </div>
+    <div class="sym-topbar">
+      <div class="sym-logo">
+        <div class="sym-logo-icon">S</div>
+        <div class="sym-logo-text">Symphony</div>
+      </div>
+      <div class="sym-nav-divider"></div>
+      <input class="sym-search" placeholder="Search messages, people, rooms…" readonly />
+      <div class="sym-user-pill">
+        <div class="sym-user-avatar">JS</div>
+        <div class="sym-user-name">Jane Smith</div>
+      </div>
+    </div>
+    <div class="sym-body">
+      <div class="sym-sidebar">
+        <div class="sym-sidebar-section">Rooms</div>
+        <div class="sym-room"><span class="sym-room-icon">💬</span> FX Trading Desk</div>
+        <div class="sym-room active"><span class="sym-room-icon">💬</span> Trade Ops<div class="sym-room-unread">3</div></div>
+        <div class="sym-room"><span class="sym-room-icon">💬</span> Settlements</div>
+        <div class="sym-room"><span class="sym-room-icon">💬</span> Risk & Compliance</div>
+        <div class="sym-sidebar-section" style="margin-top:8px;">Bots</div>
+        <div class="sym-room" style="color:var(--red);font-weight:700;"><span class="sym-room-icon" style="opacity:1;color:var(--red);">⬡</span> Unify</div>
+        <div class="sym-room"><span class="sym-room-icon">🤖</span> MarketBot</div>
+      </div>
+      <div class="sym-chat">
+        <div class="sym-chat-header">
+          <div class="sym-chat-header-icon">💬</div>
+          <div>
+            <div class="sym-chat-header-name">Trade Ops</div>
+            <div class="sym-chat-header-status">Global Markets · External Enabled</div>
+          </div>
+          <div class="sym-chat-header-members">👥 18</div>
+        </div>
+        <div class="sym-messages" id="messages">
+          <div class="msg visible" style="opacity:0.4;">
+            <div style="flex:1;text-align:center;font-size:11px;color:var(--sym-text-light);padding:8px;">
+              🔐 Jane Smith authenticated via SSO (Azure AD) · MFA verified · Compliance: Cleared
+            </div>
+          </div>
+        </div>
+        <div class="sym-input">
+          <div class="sym-input-box">
+            <div class="sym-input-text" id="inputText">Type a message…</div>
+            <div class="sym-input-actions">
+              <div class="sym-input-btn sym-attach-btn">📎</div>
+              <div class="sym-input-btn sym-send-btn">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ FLOW BRIDGE ═══ -->
+  <div class="flow-bridge">
+    <div class="flow-label-top">Connectivity Layer</div>
+
+    <div class="flow-arrow right" id="arrow-out">
+      <svg width="20" height="10" viewBox="0 0 20 10"><path d="M0 5H14" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><path d="M11 2L16 5L11 8" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      Identity + Query
+    </div>
+
+    <div class="unify-cloud">
+      <div class="unify-cloud-logo">
+        <svg width="56" height="12" viewBox="0 0 56 12"><path d="M 6 10 Q 16 1 26 10" stroke="#D9261C" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M 18 10 Q 30 0 42 10" stroke="#D9261C" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.45"/></svg>
+        <div class="unify-cloud-word">unify</div>
+        <div class="unify-cloud-sub">Connectivity Layer</div>
+      </div>
+      <div class="cloud-checks">
+        <div class="cloud-check" id="cc-1"><div class="cloud-check-icon">1</div>Verify identity token</div>
+        <div class="cloud-check" id="cc-2"><div class="cloud-check-icon">2</div>Validate IdP assertion</div>
+        <div class="cloud-check" id="cc-3"><div class="cloud-check-icon">3</div>Check entitlements</div>
+        <div class="cloud-check" id="cc-4"><div class="cloud-check-icon">4</div>Route to TradeQuery</div>
+        <div class="cloud-check" id="cc-5"><div class="cloud-check-icon">5</div>Return response</div>
+      </div>
+    </div>
+
+    <div class="flow-arrow left" id="arrow-in">
+      <svg width="20" height="10" viewBox="0 0 20 10"><path d="M20 5H6" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><path d="M9 2L4 5L9 8" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      Result returned
+    </div>
+  </div>
+
+  <!-- ═══ AGENT PANEL ═══ -->
+  <div class="agent-panel">
+    <div class="agent-header">
+      <div class="agent-type">AI Agent</div>
+      <div class="agent-name"><span class="emoji">🤖</span> TradeQuery</div>
+      <div class="agent-desc">Queries trade management systems for settlement status, positions, and counterparty confirmations.</div>
+    </div>
+    <div class="agent-log" id="agentLog"></div>
+    <div class="agent-status" id="agentStatus">
+      <div class="agent-status-dot"></div>
+      Idle — waiting for request
+    </div>
+  </div>
+
+</div>
+
+<div class="controls">
+  <button class="btn-start" id="btnStart" onclick="startSimulation()">▶ &nbsp;Run Simulation</button>
+  <button class="btn-reset" onclick="location.reload()">↻ &nbsp;Reset</button>
+</div>
+
+<script>
+const messages = document.getElementById('messages');
+const agentLog = document.getElementById('agentLog');
+const agentStatus = document.getElementById('agentStatus');
+const inputText = document.getElementById('inputText');
+
+function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function addMsg(avatar, initials, name, time, html, bubbleClass) {
+  const div = document.createElement('div');
+  div.className = 'msg';
+  div.innerHTML = `
+    <div class="msg-avatar ${avatar}">${initials}</div>
+    <div class="msg-body">
+      <div class="msg-name">${name} <span>${time}</span></div>
+      <div class="msg-text ${bubbleClass}">${html}</div>
+    </div>`;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+  requestAnimationFrame(() => div.classList.add('visible'));
+}
+
+function addTyping() {
+  const div = document.createElement('div');
+  div.className = 'msg';
+  div.id = 'typing';
+  div.innerHTML = `
+    <div class="msg-avatar bot" style="font-size:9px;">U</div>
+    <div class="msg-body">
+      <div class="msg-name" style="font-size:11px;color:var(--sym-text-light);">Unify is processing…</div>
+      <div class="typing-indicator visible"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    </div>`;
+  div.classList.add('visible');
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function removeTyping() { const t = document.getElementById('typing'); if (t) t.remove(); }
+
+function addLog(time, html) {
+  const div = document.createElement('div');
+  div.className = 'log-entry';
+  div.innerHTML = `<div class="log-time">${time}</div><div class="log-content">${html}</div>`;
+  agentLog.appendChild(div);
+  agentLog.scrollTop = agentLog.scrollHeight;
+  requestAnimationFrame(() => div.classList.add('visible'));
+}
+
+function setCloudCheck(id, state) {
+  const el = document.getElementById(id);
+  el.classList.remove('active', 'pass');
+  el.classList.add(state);
+  if (state === 'pass') el.querySelector('.cloud-check-icon').textContent = '✓';
+}
+
+function setAgentStatus(cls, text) {
+  agentStatus.className = 'agent-status ' + cls;
+  agentStatus.innerHTML = `<div class="agent-status-dot"></div>${text}`;
+}
+
+async function startSimulation() {
+  document.getElementById('btnStart').disabled = true;
+
+  // 1. User types message
+  inputText.textContent = '@Unify Can you give me a status of Trade ID 123 for portfolio ABC?';
+  inputText.style.color = 'var(--sym-text)';
+  await wait(1200);
+
+  // 2. Message appears in chat
+  inputText.textContent = 'Type a message…';
+  inputText.style.color = '';
+  addMsg('user', 'JS', 'Jane Smith', '2:34 PM',
+    '@<span style="color:var(--red);font-weight:600;">Unify</span> Can you give me a status of Trade ID 123 for portfolio ABC?',
+    'user-bubble');
+  await wait(800);
+
+  // 3. Typing indicator
+  addTyping();
+  document.getElementById('arrow-out').classList.add('visible');
+  await wait(600);
+
+  // 4. Unify cloud — identity verification
+  setCloudCheck('cc-1', 'active');
+  await wait(700);
+  setCloudCheck('cc-1', 'pass');
+
+  setCloudCheck('cc-2', 'active');
+  await wait(600);
+  setCloudCheck('cc-2', 'pass');
+  await wait(400);
+
+  // 5. Entitlement check
+  setCloudCheck('cc-3', 'active');
+  await wait(800);
+  setCloudCheck('cc-3', 'pass');
+  await wait(400);
+
+  // 6. Route to agent
+  setCloudCheck('cc-4', 'active');
+  setAgentStatus('active', 'Receiving entitled request…');
+  await wait(600);
+  setCloudCheck('cc-4', 'pass');
+  await wait(300);
+
+  // 7. Agent processing
+  addLog('14:34:01', '<span class="highlight">REQUEST</span> received from Unify');
+  await wait(400);
+  addLog('14:34:01', 'Source: <span class="data">Symphony Chat Room</span>');
+  await wait(300);
+  addLog('14:34:01', 'User: <span class="data">Jane Smith (Azure AD)</span>');
+  await wait(300);
+  addLog('14:34:01', 'Entitlement: <span class="data">Trade Read — Portfolio ABC ✓</span>');
+  await wait(400);
+
+  setAgentStatus('active', 'Querying trade system…');
+  addLog('14:34:02', 'Querying TMS for <span class="highlight">Trade ID 123</span>');
+  await wait(600);
+  addLog('14:34:02', 'Portfolio: <span class="data">ABC</span>');
+  await wait(500);
+  addLog('14:34:03', 'Trade found. Fetching settlement data…');
+  await wait(700);
+  addLog('14:34:03', '<span class="success">SETTLED</span> — Feb 11, 2026');
+  await wait(400);
+  addLog('14:34:03', 'Counterparty: <span class="success">Confirmed</span>');
+  await wait(300);
+  addLog('14:34:04', '<span class="success">RESPONSE</span> sent to Unify');
+  await wait(400);
+
+  // 8. Unify returns response
+  setCloudCheck('cc-5', 'active');
+  setAgentStatus('done', 'Complete — response delivered');
+  await wait(600);
+  setCloudCheck('cc-5', 'pass');
+  document.getElementById('arrow-in').classList.add('visible');
+  await wait(500);
+
+  // 9. Remove typing, show response in Symphony
+  removeTyping();
+  addMsg('bot', 'U', 'Unify — TradeQuery Agent', '2:34 PM',
+    `<strong>Trade ID 123</strong> for Portfolio ABC has <strong style="color:var(--green-light);">settled today as expected</strong>.
+    <dl class="trade-result">
+      <dt>Trade ID</dt><dd>123</dd>
+      <dt>Portfolio</dt><dd>ABC</dd>
+      <dt>Status</dt><dd class="settled">✓ Settled</dd>
+      <dt>Settlement Date</dt><dd>Feb 11, 2026</dd>
+      <dt>Counterparty</dt><dd class="settled">Confirmed</dd>
+    </dl>
+    <div class="verified-badge">🔐 Identity verified · Entitlement checked · Audit logged</div>`,
+    'bot-bubble');
+}
+</script>
+
+</body>
+</html>

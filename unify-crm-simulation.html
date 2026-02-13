@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unify — CRM Account Opening Simulation</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--crm-navy:#032D60;--crm-sidebar:#032D60;--crm-sidebar-hover:#04427A;--crm-sidebar-active:#0B5394;--crm-bg:#F3F3F3;--crm-white:#FFFFFF;--crm-text:#181818;--crm-text-light:#706E6B;--crm-border:#DDDBDA;--crm-accent:#0176D3;--crm-accent-light:#1B96FF;--crm-success:#2E844A;--crm-orange:#DD7A01;--blue:#003B70;--blue-deep:#00264D;--blue-dark:#001A36;--blue-card:#002E5C;--red:#D9261C;--red-bright:#E8301F;--white:#FFFFFF;--gray-mid:#8FA3B8;--green:#0D8F4E;--green-light:#10B461}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Barlow',sans-serif;background:var(--blue-dark);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px}
+.top-bar{position:fixed;top:0;left:0;right:0;height:4px;background:var(--red);z-index:100}
+.page-header{text-align:center;padding:28px 0 32px;color:var(--white)}
+.page-header-logo{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:16px}
+.page-header-word{font-size:22px;font-weight:700}
+.page-header-badge{font-size:8px;font-weight:800;letter-spacing:2px;text-transform:uppercase;background:var(--red);padding:3px 8px;border-radius:4px;color:var(--white)}
+.page-title{font-size:20px;font-weight:300;color:rgba(255,255,255,0.7)}
+.page-title strong{font-weight:700;color:var(--white)}
+.simulation{display:flex;align-items:stretch;gap:0;max-width:1320px;width:100%;min-height:600px}
+.crm-window{flex:0 0 500px;background:var(--crm-bg);border-radius:12px 0 0 12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 24px rgba(0,0,0,0.3);position:relative;z-index:2}
+.crm-titlebar{height:36px;background:#1B2735;display:flex;align-items:center;padding:0 12px;gap:8px}
+.crm-dot{width:10px;height:10px;border-radius:50%;background:#FF5F56}
+.crm-dot:nth-child(2){background:#FFBD2E}
+.crm-dot:nth-child(3){background:#27C93F}
+.crm-titlebar-text{flex:1;text-align:center;font-size:11px;color:rgba(255,255,255,0.5);font-weight:600}
+.crm-topnav{height:48px;background:var(--crm-white);border-bottom:1px solid var(--crm-border);display:flex;align-items:center;padding:0 16px;gap:12px}
+.crm-logo{display:flex;align-items:center;gap:8px}
+.crm-logo-icon{width:28px;height:28px;border-radius:6px;background:var(--crm-orange);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:white}
+.crm-logo-text{font-size:15px;font-weight:700;color:var(--crm-text);letter-spacing:-0.3px}
+.crm-nav-divider{width:1px;height:24px;background:var(--crm-border)}
+.crm-nav-tabs{display:flex;gap:0;flex:1}
+.crm-nav-tab{padding:12px 14px;font-size:12px;font-weight:600;color:var(--crm-text-light);cursor:pointer;border-bottom:3px solid transparent;transition:all 0.15s}
+.crm-nav-tab:hover{color:var(--crm-text)}
+.crm-nav-tab.active{color:var(--crm-accent);border-bottom-color:var(--crm-accent)}
+.crm-user-pill{display:flex;align-items:center;gap:6px;margin-left:auto}
+.crm-user-avatar{width:26px;height:26px;border-radius:50%;background:var(--crm-accent);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white}
+.crm-user-name{font-size:12px;font-weight:600;color:var(--crm-text)}
+.crm-body{display:flex;flex:1}
+.crm-sidebar{width:56px;background:var(--crm-sidebar);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:4px}
+.crm-sidebar-icon{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;color:rgba(255,255,255,0.5);cursor:pointer;transition:background 0.15s}
+.crm-sidebar-icon:hover{background:var(--crm-sidebar-hover)}
+.crm-sidebar-icon.active{background:var(--crm-sidebar-active);color:white}
+.crm-main{flex:1;display:flex;flex-direction:column;background:var(--crm-bg)}
+.crm-page-header{padding:16px 20px 12px;background:var(--crm-white);border-bottom:1px solid var(--crm-border);display:flex;align-items:center;justify-content:space-between}
+.crm-page-title{font-size:18px;font-weight:700;color:var(--crm-text)}
+.crm-page-subtitle{font-size:11px;color:var(--crm-text-light);margin-top:2px}
+.crm-form{flex:1;padding:12px 20px;overflow-y:auto}
+.crm-card{background:var(--crm-white);border-radius:8px;border:1px solid var(--crm-border);padding:16px;margin-bottom:10px}
+.crm-card-title{font-size:12px;font-weight:700;color:var(--crm-text);margin-bottom:12px;display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:0.5px}
+.crm-card-title .badge{font-size:8px;font-weight:700;padding:2px 7px;border-radius:3px;background:var(--crm-accent);color:white;letter-spacing:0.5px;text-transform:uppercase}
+.crm-field-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.crm-field label{display:block;font-size:10px;font-weight:700;color:var(--crm-text-light);margin-bottom:3px;text-transform:uppercase;letter-spacing:0.5px}
+.crm-field input,.crm-field select{width:100%;padding:7px 10px;border:1px solid var(--crm-border);border-radius:5px;font-family:inherit;font-size:12px;color:var(--crm-text);background:var(--crm-bg);outline:none}
+.crm-submit-btn{width:100%;padding:11px;border-radius:6px;border:none;background:var(--crm-accent);color:white;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.15s;margin-top:4px}
+.crm-submit-btn:hover{background:var(--crm-accent-light)}
+.crm-submit-btn:disabled{opacity:0.5;cursor:not-allowed}
+.crm-status-bar{padding:10px 20px;background:var(--crm-white);border-top:1px solid var(--crm-border);display:flex;align-items:center;gap:10px;font-size:12px;color:var(--crm-text-light)}
+.crm-status-bar .status-dot{width:8px;height:8px;border-radius:50%;background:var(--crm-border);transition:background 0.3s}
+.crm-status-bar.submitting{color:var(--crm-accent)}
+.crm-status-bar.submitting .status-dot{background:var(--crm-accent);animation:statusPulse 1s infinite}
+.crm-status-bar.success{color:var(--crm-success);font-weight:600}
+.crm-status-bar.success .status-dot{background:var(--crm-success);animation:none}
+.crm-success-overlay{display:none;position:absolute;inset:0;background:rgba(255,255,255,0.96);flex-direction:column;align-items:center;justify-content:center;z-index:10;border-radius:12px 0 0 12px}
+.crm-success-overlay.visible{display:flex;animation:fadeInUp 0.4s ease-out}
+.crm-success-icon{width:56px;height:56px;border-radius:50%;background:var(--crm-success);display:flex;align-items:center;justify-content:center;font-size:24px;color:white;margin-bottom:16px}
+.crm-success-title{font-size:18px;font-weight:700;color:var(--crm-text);margin-bottom:6px}
+.crm-success-desc{font-size:13px;color:var(--crm-text-light);text-align:center;max-width:280px;line-height:1.5;margin-bottom:16px}
+.crm-success-detail{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:12px;text-align:left;padding:14px 20px;border-radius:6px;background:#F3F3F3;border:1px solid var(--crm-border)}
+.crm-success-detail dt{color:var(--crm-text-light);font-weight:600}
+.crm-success-detail dd{color:var(--crm-text);font-weight:600}
+.crm-success-detail dd.ok{color:var(--crm-success)}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.flow-bridge{flex:0 0 300px;background:var(--blue-deep);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 16px;position:relative;overflow:hidden}
+.flow-bridge::before{content:'';position:absolute;top:50%;left:0;right:0;height:4px;background:rgba(255,255,255,0.04);z-index:0}
+.flow-label-top{font-size:9px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--red);margin-bottom:20px;z-index:1}
+.flow-arrow{display:flex;align-items:center;gap:6px;font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;z-index:1;margin:14px 0;opacity:0;transition:opacity 0.4s}
+.flow-arrow.visible{opacity:1}
+.flow-arrow.right{color:var(--red)}
+.flow-arrow.left{color:var(--green-light)}
+.flow-arrow svg{opacity:0.6}
+.unify-cloud{width:200px;background:var(--blue-dark);border:2px solid rgba(217,38,28,0.3);border-radius:20px;padding:20px 16px;display:flex;flex-direction:column;align-items:center;position:relative;z-index:1;box-shadow:0 0 60px rgba(217,38,28,0.08)}
+.unify-cloud-logo{display:flex;flex-direction:column;align-items:center;margin-bottom:14px}
+.unify-cloud-word{font-size:18px;font-weight:700;color:var(--white)}
+.unify-cloud-sub{font-size:7px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--red)}
+.cloud-checks{display:flex;flex-direction:column;gap:5px;width:100%}
+.cloud-check{display:flex;align-items:center;gap:7px;padding:6px 9px;border-radius:5px;font-size:10px;font-weight:600;color:var(--gray-mid);background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);opacity:0.4;transition:all 0.4s}
+.cloud-check.active{opacity:1;color:var(--white)}
+.cloud-check.pass{border-color:rgba(13,143,78,0.3);background:rgba(13,143,78,0.08);color:var(--green-light);opacity:1}
+.cloud-check-icon{width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;background:rgba(255,255,255,0.06);flex-shrink:0;transition:background 0.4s}
+.cloud-check.pass .cloud-check-icon{background:var(--green);color:var(--white)}
+.agent-panel{flex:0 0 260px;background:var(--blue-card);border-radius:0 12px 12px 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 2px 24px rgba(0,0,0,0.3);position:relative;z-index:2}
+.agent-header{padding:20px 18px 14px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.agent-type{font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:6px}
+.agent-name{font-size:18px;font-weight:700;color:var(--white);display:flex;align-items:center;gap:8px}
+.agent-name .emoji{font-size:20px}
+.agent-desc{font-size:11px;color:var(--gray-mid);margin-top:4px;line-height:1.5}
+.agent-provider-tag{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:4px 10px;border-radius:5px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);font-size:9px;font-weight:700;color:var(--gray-mid);letter-spacing:0.5px;text-transform:uppercase}
+.agent-log{flex:1;padding:14px 18px;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
+.log-entry{display:flex;gap:8px;align-items:flex-start;opacity:0;transform:translateX(10px);transition:all 0.4s}
+.log-entry.visible{opacity:1;transform:translateX(0)}
+.log-time{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--gray-mid);opacity:0.5;white-space:nowrap;padding-top:2px;min-width:48px}
+.log-content{font-family:'JetBrains Mono',monospace;font-size:10px;line-height:1.5;color:rgba(255,255,255,0.7)}
+.log-content .highlight{color:var(--red-bright);font-weight:600}
+.log-content .success{color:var(--green-light);font-weight:600}
+.log-content .data{color:var(--gray-mid)}
+.agent-status{padding:10px 18px;border-top:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;color:var(--gray-mid);transition:color 0.4s}
+.agent-status-dot{width:8px;height:8px;border-radius:50%;background:var(--gray-mid);transition:background 0.4s}
+.agent-status.active{color:var(--red-bright)}
+.agent-status.active .agent-status-dot{background:var(--red);animation:statusPulse 1s infinite}
+.agent-status.done{color:var(--green-light)}
+.agent-status.done .agent-status-dot{background:var(--green);animation:none}
+@keyframes statusPulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.controls{text-align:center;padding:28px 0 0}
+.btn-start{padding:14px 40px;border-radius:8px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;border:none;background:var(--red);color:var(--white);transition:all 0.2s;letter-spacing:0.5px}
+.btn-start:hover{background:var(--red-bright);transform:translateY(-1px);box-shadow:0 4px 16px rgba(217,38,28,0.3)}
+.btn-start:disabled{opacity:0.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-reset{padding:14px 32px;border-radius:8px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;border:2px solid rgba(255,255,255,0.12);background:transparent;color:var(--white);margin-left:12px;transition:all 0.2s}
+.btn-reset:hover{border-color:var(--red);background:rgba(217,38,28,0.06)}
+</style>
+</head>
+<body>
+<div class="top-bar"></div>
+<div class="page-header">
+  <div class="page-header-logo">
+    <svg width="60" height="12" viewBox="0 0 60 12"><path d="M 6 10 Q 16 1 26 10" stroke="#D9261C" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M 18 10 Q 30 0 42 10" stroke="#D9261C" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.45"/></svg>
+    <div class="page-header-word">unify</div>
+    <div class="page-header-badge">Live Journey</div>
+  </div>
+  <div class="page-title"><strong>Account Opening</strong> — end-to-end from 3rd Party CRM to Provider API</div>
+</div>
+<div class="simulation">
+  <!-- ═══ CRM WINDOW ═══ -->
+  <div class="crm-window">
+    <div class="crm-titlebar"><div class="crm-dot"></div><div class="crm-dot"></div><div class="crm-dot"></div><div class="crm-titlebar-text">3rd Party CRM</div></div>
+    <div class="crm-topnav">
+      <div class="crm-logo"><div class="crm-logo-icon">C</div><div class="crm-logo-text">ClientHub CRM</div></div>
+      <div class="crm-nav-divider"></div>
+      <div class="crm-nav-tabs"><div class="crm-nav-tab">Dashboard</div><div class="crm-nav-tab active">Accounts</div><div class="crm-nav-tab">Contacts</div><div class="crm-nav-tab">Reports</div></div>
+      <div class="crm-user-pill"><div class="crm-user-avatar">MR</div><div class="crm-user-name">Mark Reynolds</div></div>
+    </div>
+    <div class="crm-body">
+      <div class="crm-sidebar">
+        <div class="crm-sidebar-icon">🏠</div>
+        <div class="crm-sidebar-icon active">🏢</div>
+        <div class="crm-sidebar-icon">👤</div>
+        <div class="crm-sidebar-icon">📊</div>
+        <div class="crm-sidebar-icon">⚙️</div>
+      </div>
+      <div class="crm-main">
+        <div class="crm-page-header">
+          <div><div class="crm-page-title">New Account Opening</div><div class="crm-page-subtitle">Submit via Unify → Provider API</div></div>
+        </div>
+        <div class="crm-form">
+          <div class="crm-card">
+            <div class="crm-card-title">📋 Client Information <span class="badge">Required</span></div>
+            <div class="crm-field-row">
+              <div class="crm-field"><label>Legal Entity Name</label><input value="Meridian Capital Partners" readonly /></div>
+              <div class="crm-field"><label>LEI</label><input value="549300XK2B0EQJR7TH42" readonly /></div>
+            </div>
+            <div class="crm-field-row">
+              <div class="crm-field"><label>Account Type</label><select><option selected>Institutional — Custody</option></select></div>
+              <div class="crm-field"><label>Jurisdiction</label><select><option selected>United States — Delaware</option></select></div>
+            </div>
+          </div>
+          <div class="crm-card">
+            <div class="crm-card-title">👤 Authorized Signatories</div>
+            <div class="crm-field-row">
+              <div class="crm-field"><label>Primary Contact</label><input value="Sarah Chen — CFO" readonly /></div>
+              <div class="crm-field"><label>Email</label><input value="s.chen@meridian-cap.com" readonly /></div>
+            </div>
+          </div>
+          <div class="crm-card">
+            <div class="crm-card-title">🔗 Unify Connection</div>
+            <div class="crm-field-row">
+              <div class="crm-field"><label>Route via</label><input value="Unify → Provider Account Opening API" readonly style="color:var(--crm-accent);font-weight:600;" /></div>
+              <div class="crm-field"><label>Auth Method</label><input value="SSO (Azure AD) + MFA" readonly /></div>
+            </div>
+          </div>
+          <button class="crm-submit-btn" id="crmSubmitBtn" onclick="startSimulation()">Submit Account Opening Request →</button>
+        </div>
+        <div class="crm-status-bar" id="crmStatus"><div class="status-dot"></div>Ready — complete form and submit</div>
+      </div>
+    </div>
+    <div class="crm-success-overlay" id="successOverlay">
+      <div class="crm-success-icon">✓</div>
+      <div class="crm-success-title">Account Opened Successfully</div>
+      <div class="crm-success-desc">Meridian Capital Partners custody account has been provisioned via the Provider API.</div>
+      <dl class="crm-success-detail">
+        <dt>Account ID</dt><dd>ACCT-2026-00847</dd>
+        <dt>Entity</dt><dd>Meridian Capital Partners</dd>
+        <dt>Type</dt><dd>Institutional — Custody</dd>
+        <dt>Status</dt><dd class="ok">✓ Active</dd>
+        <dt>KYC</dt><dd class="ok">✓ Cleared</dd>
+        <dt>Verified By</dt><dd class="ok">Unify (identity + entitlement)</dd>
+      </dl>
+    </div>
+  </div>
+  <!-- ═══ FLOW BRIDGE ═══ -->
+  <div class="flow-bridge">
+    <div class="flow-label-top">Connectivity Layer</div>
+    <div class="flow-arrow right" id="arrow-out">
+      <svg width="20" height="10" viewBox="0 0 20 10"><path d="M0 5H14" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><path d="M11 2L16 5L11 8" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      Identity + Request
+    </div>
+    <div class="unify-cloud">
+      <div class="unify-cloud-logo">
+        <svg width="50" height="10" viewBox="0 0 50 10"><path d="M 5 8 Q 14 1 23 8" stroke="#D9261C" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M 16 8 Q 26 0 38 8" stroke="#D9261C" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.45"/></svg>
+        <div class="unify-cloud-word">unify</div>
+        <div class="unify-cloud-sub">Connectivity Layer</div>
+      </div>
+      <div class="cloud-checks">
+        <div class="cloud-check" id="cc-1"><div class="cloud-check-icon">1</div>Verify identity token</div>
+        <div class="cloud-check" id="cc-2"><div class="cloud-check-icon">2</div>Validate IdP assertion</div>
+        <div class="cloud-check" id="cc-3"><div class="cloud-check-icon">3</div>Check entitlements</div>
+        <div class="cloud-check" id="cc-4"><div class="cloud-check-icon">4</div>Route to AcctOpening</div>
+        <div class="cloud-check" id="cc-5"><div class="cloud-check-icon">5</div>Return confirmation</div>
+      </div>
+    </div>
+    <div class="flow-arrow left" id="arrow-in">
+      <svg width="20" height="10" viewBox="0 0 20 10"><path d="M20 5H6" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><path d="M9 2L4 5L9 8" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      Confirmation returned
+    </div>
+  </div>
+  <!-- ═══ AGENT PANEL ═══ -->
+  <div class="agent-panel">
+    <div class="agent-header">
+      <div class="agent-type">Provider API</div>
+      <div class="agent-name"><span class="emoji">🏦</span> AccountOpening</div>
+      <div class="agent-desc">Provisions new custody, trading, and fund accounts via the Provider's account opening API with full KYC and compliance checks.</div>
+      <div class="agent-provider-tag">🤝 Provider API Endpoint</div>
+    </div>
+    <div class="agent-log" id="agentLog"></div>
+    <div class="agent-status" id="agentStatus"><div class="agent-status-dot"></div>Idle — waiting for request</div>
+  </div>
+</div>
+<div class="controls">
+  <button class="btn-start" id="btnStart" onclick="startSimulation()">▶ &nbsp;Run Simulation</button>
+  <button class="btn-reset" onclick="location.reload()">↻ &nbsp;Reset</button>
+</div>
+<script>
+const agentLog=document.getElementById('agentLog'),agentStatus=document.getElementById('agentStatus');
+let running=false;
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+function addLog(time,html){const d=document.createElement('div');d.className='log-entry';d.innerHTML=`<div class="log-time">${time}</div><div class="log-content">${html}</div>`;agentLog.appendChild(d);agentLog.scrollTop=agentLog.scrollHeight;requestAnimationFrame(()=>d.classList.add('visible'))}
+function setCloudCheck(id,state){const el=document.getElementById(id);el.classList.remove('active','pass');el.classList.add(state);if(state==='pass')el.querySelector('.cloud-check-icon').textContent='✓'}
+function setAgentStatus(cls,text){agentStatus.className='agent-status '+cls;agentStatus.innerHTML=`<div class="agent-status-dot"></div>${text}`}
+function setCrmStatus(cls,text){const el=document.getElementById('crmStatus');el.className='crm-status-bar '+cls;el.innerHTML=`<div class="status-dot"></div>${text}`}
+
+async function startSimulation(){
+  if(running)return;running=true;
+  document.getElementById('btnStart').disabled=true;
+  document.getElementById('crmSubmitBtn').disabled=true;
+
+  setCrmStatus('submitting','Submitting via Unify…');
+  await wait(800);
+  document.getElementById('arrow-out').classList.add('visible');
+  await wait(600);
+
+  setCloudCheck('cc-1','active');setCrmStatus('submitting','Verifying identity…');
+  await wait(700);setCloudCheck('cc-1','pass');
+  setCloudCheck('cc-2','active');await wait(600);setCloudCheck('cc-2','pass');await wait(400);
+
+  setCloudCheck('cc-3','active');setCrmStatus('submitting','Checking entitlements…');
+  await wait(800);setCloudCheck('cc-3','pass');await wait(400);
+
+  setCloudCheck('cc-4','active');setAgentStatus('active','Receiving entitled request…');
+  setCrmStatus('submitting','Routing to Provider API…');
+  await wait(600);setCloudCheck('cc-4','pass');await wait(300);
+
+  addLog('14:12:01','<span class="highlight">REQUEST</span> received from Unify');await wait(400);
+  addLog('14:12:01','Source: <span class="data">3rd Party CRM</span>');await wait(300);
+  addLog('14:12:01','User: <span class="data">Mark Reynolds (Azure AD)</span>');await wait(300);
+  addLog('14:12:01','Entitlement: <span class="data">Account Open — Custody ✓</span>');await wait(400);
+
+  setAgentStatus('active','Validating entity…');
+  addLog('14:12:02','Entity: <span class="highlight">Meridian Capital Partners</span>');await wait(500);
+  addLog('14:12:02','LEI: <span class="data">549300XK2B0EQJR7TH42</span>');await wait(400);
+  addLog('14:12:03','LEI validated against GLEIF registry…');await wait(600);
+  addLog('14:12:03','<span class="success">LEI VALID</span>');await wait(400);
+
+  setAgentStatus('active','Running KYC checks…');
+  addLog('14:12:04','Running KYC / AML screening…');await wait(700);
+  addLog('14:12:04','<span class="success">KYC CLEARED</span> — no adverse findings');await wait(400);
+  addLog('14:12:05','Jurisdiction: <span class="data">US — Delaware</span>');await wait(300);
+
+  setAgentStatus('active','Provisioning account…');
+  addLog('14:12:05','Provisioning custody account…');await wait(700);
+  addLog('14:12:06','Account ID: <span class="success">ACCT-2026-00847</span>');await wait(400);
+  addLog('14:12:06','Status: <span class="success">ACTIVE</span>');await wait(300);
+  addLog('14:12:07','<span class="success">RESPONSE</span> sent to Unify');await wait(400);
+
+  setCloudCheck('cc-5','active');setAgentStatus('done','Complete — account provisioned');
+  await wait(600);setCloudCheck('cc-5','pass');
+  document.getElementById('arrow-in').classList.add('visible');await wait(500);
+
+  setCrmStatus('success','✓ Account opened successfully — ACCT-2026-00847');
+  await wait(300);
+  document.getElementById('successOverlay').classList.add('visible');
+}
+</script>
+</body>
+</html>

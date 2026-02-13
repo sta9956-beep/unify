@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unify — Teams Fund Performance Simulation</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--teams-purple:#6264A7;--teams-bg:#F5F5F5;--teams-sidebar:#292929;--teams-sidebar-hover:#3D3D3D;--teams-white:#FFFFFF;--teams-text:#242424;--teams-text-light:#616161;--teams-border:#E0E0E0;--teams-chat-bg:#E8EBFA;--blue:#003B70;--blue-deep:#00264D;--blue-dark:#001A36;--blue-card:#002E5C;--red:#D9261C;--red-bright:#E8301F;--white:#FFFFFF;--gray-mid:#8FA3B8;--green:#0D8F4E;--green-light:#10B461}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Barlow',sans-serif;background:var(--blue-dark);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px}
+.top-bar{position:fixed;top:0;left:0;right:0;height:4px;background:var(--red);z-index:100}
+.page-header{text-align:center;padding:28px 0 32px;color:var(--white)}
+.page-header-logo{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:16px}
+.page-header-word{font-size:22px;font-weight:700}
+.page-header-badge{font-size:8px;font-weight:800;letter-spacing:2px;text-transform:uppercase;background:var(--red);padding:3px 8px;border-radius:4px;color:var(--white)}
+.page-title{font-size:20px;font-weight:300;color:rgba(255,255,255,0.7)}
+.page-title strong{font-weight:700;color:var(--white)}
+.simulation{display:flex;align-items:stretch;gap:0;max-width:1320px;width:100%;min-height:580px}
+.teams-window{flex:0 0 460px;background:var(--teams-white);border-radius:12px 0 0 12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 24px rgba(0,0,0,0.3);position:relative;z-index:2}
+.teams-titlebar{height:36px;background:var(--teams-sidebar);display:flex;align-items:center;padding:0 12px;gap:8px}
+.td{width:10px;height:10px;border-radius:50%;background:#FF5F56}
+.td:nth-child(2){background:#FFBD2E}.td:nth-child(3){background:#27C93F}
+.teams-titlebar-text{flex:1;text-align:center;font-size:11px;color:rgba(255,255,255,0.6);font-weight:600}
+.teams-topnav{height:44px;background:var(--teams-purple);display:flex;align-items:center;padding:0 16px;gap:16px}
+.teams-topnav-icon{width:24px;height:24px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.7);font-size:14px}
+.teams-search{flex:1;height:28px;background:rgba(255,255,255,0.15);border:none;border-radius:4px;padding:0 12px;font-size:12px;color:rgba(255,255,255,0.6);outline:none;font-family:inherit}
+.teams-search::placeholder{color:rgba(255,255,255,0.4)}
+.teams-user-avatar{width:24px;height:24px;border-radius:50%;background:#4F6D7A;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white}
+.teams-body{display:flex;flex:1}
+.teams-sidebar{width:56px;background:var(--teams-sidebar);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:4px}
+.tsi{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:16px;color:rgba(255,255,255,0.5);cursor:pointer;transition:background 0.15s}
+.tsi:hover{background:var(--teams-sidebar-hover)}.tsi.active{background:var(--teams-sidebar-hover);color:var(--white)}
+.teams-channels{width:200px;background:#F0F0F0;border-right:1px solid var(--teams-border);padding:12px 0;overflow:hidden}
+.tch{font-size:11px;font-weight:700;color:var(--teams-text-light);padding:8px 16px 6px;text-transform:uppercase;letter-spacing:0.5px}
+.tci{display:flex;align-items:center;gap:8px;padding:7px 16px;font-size:13px;color:var(--teams-text);cursor:pointer;transition:background 0.12s}
+.tci:hover{background:rgba(0,0,0,0.04)}
+.tci.active{background:rgba(98,100,167,0.1);font-weight:600;color:var(--teams-purple)}
+.tci .ci{font-size:14px;opacity:0.5}.tci.active .ci{opacity:1}
+.teams-chat{flex:1;display:flex;flex-direction:column;background:var(--teams-white)}
+.teams-chat-header{padding:12px 16px;border-bottom:1px solid var(--teams-border);display:flex;align-items:center;gap:8px}
+.teams-chat-header-name{font-size:14px;font-weight:700;color:var(--teams-text)}
+.teams-chat-header-status{font-size:11px;color:var(--teams-text-light)}
+.teams-messages{flex:1;padding:16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.msg{display:flex;gap:10px;opacity:0;transform:translateY(8px);transition:opacity 0.4s,transform 0.4s}
+.msg.visible{opacity:1;transform:translateY(0)}
+.msg-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:white}
+.msg-avatar.user{background:#4F6D7A}.msg-avatar.bot{background:var(--red)}
+.msg-body{flex:1}
+.msg-name{font-size:12px;font-weight:700;color:var(--teams-text);margin-bottom:2px}
+.msg-name span{font-weight:400;color:var(--teams-text-light);font-size:11px;margin-left:6px}
+.msg-text{font-size:13px;color:var(--teams-text);line-height:1.5;padding:8px 12px;border-radius:4px 12px 12px 12px;max-width:100%}
+.msg-text.user-bubble{background:var(--teams-chat-bg)}
+.msg-text.bot-bubble{background:#F0F0F0;border:1px solid var(--teams-border)}
+.msg-text .verified-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(13,143,78,0.1);color:var(--green);font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;margin-top:8px}
+/* Chart inside bubble */
+.chart-wrap{margin-top:10px;padding:10px;background:var(--teams-white);border:1px solid var(--teams-border);border-radius:6px}
+.chart-legend{display:flex;gap:14px;margin-bottom:6px;font-size:10px;font-weight:600;color:var(--teams-text-light)}
+.chart-legend .dot{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:4px}
+.chart-legend .fund-dot{background:#0176D3}
+.chart-legend .bench-dot{background:#DDDBDA}
+.contrib-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
+.contrib-table th{text-align:left;font-weight:700;color:var(--teams-text-light);padding:4px 6px;border-bottom:1px solid var(--teams-border);font-size:10px;text-transform:uppercase;letter-spacing:0.3px}
+.contrib-table td{padding:4px 6px;color:var(--teams-text)}
+.contrib-table td.pos{color:var(--green);font-weight:600}
+.contrib-table td.neg{color:var(--red);font-weight:600}
+.contrib-table td.ticker{font-weight:700}
+.typing-indicator{display:flex;gap:4px;padding:8px 12px;opacity:0;transition:opacity 0.3s}
+.typing-indicator.visible{opacity:1}
+.typing-indicator .dot{width:6px;height:6px;border-radius:50%;background:var(--teams-text-light);animation:typingBounce 1.2s infinite}
+.typing-indicator .dot:nth-child(2){animation-delay:0.15s}
+.typing-indicator .dot:nth-child(3){animation-delay:0.3s}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0);opacity:0.3}30%{transform:translateY(-4px);opacity:1}}
+.teams-input{padding:12px 16px;border-top:1px solid var(--teams-border)}
+.teams-input-box{display:flex;align-items:center;border:1px solid var(--teams-border);border-radius:6px;padding:8px 12px;gap:8px;background:var(--teams-white)}
+.teams-input-text{flex:1;font-size:13px;color:var(--teams-text-light);font-family:inherit}
+.teams-input-send{width:28px;height:28px;border-radius:4px;background:var(--teams-purple);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+/* Flow bridge */
+.flow-bridge{flex:0 0 340px;background:var(--blue-deep);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;position:relative;overflow:hidden}
+.flow-bridge::before{content:'';position:absolute;top:50%;left:0;right:0;height:4px;background:rgba(255,255,255,0.04);z-index:0}
+.flow-label-top{font-size:9px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--red);margin-bottom:20px;z-index:1}
+.unify-cloud{width:220px;background:var(--blue-dark);border:2px solid rgba(217,38,28,0.3);border-radius:20px;padding:24px 20px;display:flex;flex-direction:column;align-items:center;position:relative;z-index:1;box-shadow:0 0 60px rgba(217,38,28,0.08)}
+.unify-cloud-logo{display:flex;flex-direction:column;align-items:center;margin-bottom:16px}
+.unify-cloud-word{font-size:20px;font-weight:700;color:var(--white)}
+.unify-cloud-sub{font-size:7px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--red)}
+.cloud-checks{display:flex;flex-direction:column;gap:6px;width:100%}
+.cloud-check{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;font-size:11px;font-weight:600;color:var(--gray-mid);background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);opacity:0.4;transition:all 0.4s}
+.cloud-check.active{opacity:1;color:var(--white)}
+.cloud-check.pass{border-color:rgba(13,143,78,0.3);background:rgba(13,143,78,0.08);color:var(--green-light);opacity:1}
+.cloud-check-icon{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;background:rgba(255,255,255,0.06);flex-shrink:0;transition:background 0.4s}
+.cloud-check.pass .cloud-check-icon{background:var(--green);color:var(--white)}
+.flow-arrow{display:flex;align-items:center;gap:6px;font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;z-index:1;margin:16px 0;opacity:0;transition:opacity 0.4s}
+.flow-arrow.visible{opacity:1}.flow-arrow.right{color:var(--red)}.flow-arrow.left{color:var(--green-light)}
+.flow-arrow svg{opacity:0.6}
+/* Agent panel */
+.agent-panel{flex:0 0 280px;background:var(--blue-card);border-radius:0 12px 12px 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 2px 24px rgba(0,0,0,0.3);position:relative;z-index:2}
+.agent-header{padding:20px 20px 16px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.agent-type{font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:6px}
+.agent-name{font-size:20px;font-weight:700;color:var(--white);display:flex;align-items:center;gap:8px}
+.agent-name .emoji{font-size:22px}
+.agent-desc{font-size:11px;color:var(--gray-mid);margin-top:4px;line-height:1.5}
+.agent-log{flex:1;padding:14px 20px;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
+.log-entry{display:flex;gap:8px;align-items:flex-start;opacity:0;transform:translateX(10px);transition:all 0.4s}
+.log-entry.visible{opacity:1;transform:translateX(0)}
+.log-time{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gray-mid);opacity:0.5;white-space:nowrap;padding-top:2px;min-width:52px}
+.log-content{font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.5;color:rgba(255,255,255,0.7)}
+.log-content .highlight{color:var(--red-bright);font-weight:600}
+.log-content .success{color:var(--green-light);font-weight:600}
+.log-content .data{color:var(--gray-mid)}
+.agent-status{padding:12px 20px;border-top:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;color:var(--gray-mid);transition:color 0.4s}
+.agent-status-dot{width:8px;height:8px;border-radius:50%;background:var(--gray-mid);transition:background 0.4s}
+.agent-status.active{color:var(--red-bright)}.agent-status.active .agent-status-dot{background:var(--red);animation:statusPulse 1s infinite}
+.agent-status.done{color:var(--green-light)}.agent-status.done .agent-status-dot{background:var(--green);animation:none}
+@keyframes statusPulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.controls{text-align:center;padding:28px 0 0}
+.btn-start{padding:14px 40px;border-radius:8px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;border:none;background:var(--red);color:var(--white);transition:all 0.2s;letter-spacing:0.5px}
+.btn-start:hover{background:var(--red-bright);transform:translateY(-1px);box-shadow:0 4px 16px rgba(217,38,28,0.3)}
+.btn-start:disabled{opacity:0.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-reset{padding:14px 32px;border-radius:8px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;border:2px solid rgba(255,255,255,0.12);background:transparent;color:var(--white);margin-left:12px;transition:all 0.2s}
+.btn-reset:hover{border-color:var(--red);background:rgba(217,38,28,0.06)}
+</style>
+</head>
+<body>
+<div class="top-bar"></div>
+<div class="page-header">
+  <div class="page-header-logo"><svg width="60" height="12" viewBox="0 0 60 12"><path d="M 6 10 Q 16 1 26 10" stroke="#D9261C" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M 18 10 Q 30 0 42 10" stroke="#D9261C" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.45"/></svg><div class="page-header-word">unify</div><div class="page-header-badge">Live Journey</div></div>
+  <div class="page-title"><strong>Fund Performance Analytics</strong> — end-to-end through Microsoft Teams</div>
+</div>
+<div class="simulation">
+  <div class="teams-window">
+    <div class="teams-titlebar"><div class="td"></div><div class="td"></div><div class="td"></div><div class="teams-titlebar-text">Microsoft Teams</div></div>
+    <div class="teams-topnav"><div class="teams-topnav-icon">☰</div><input class="teams-search" placeholder="Search or type a command" readonly /><div class="teams-user-avatar">JS</div></div>
+    <div class="teams-body">
+      <div class="teams-sidebar"><div class="tsi">💬</div><div class="tsi active">👥</div><div class="tsi">📅</div><div class="tsi">📞</div><div class="tsi">📁</div><div class="tsi">⋯</div></div>
+      <div class="teams-channels">
+        <div class="tch">Fund Accounting</div>
+        <div class="tci"><span class="ci">#</span> General</div>
+        <div class="tci active"><span class="ci">#</span> Performance</div>
+        <div class="tci"><span class="ci">#</span> NAV Review</div>
+        <div class="tci"><span class="ci">#</span> Reconciliation</div>
+        <div class="tch" style="margin-top:12px">Apps</div>
+        <div class="tci" style="color:var(--red);font-weight:700;"><span class="ci" style="opacity:1;color:var(--red);">⬡</span> Unify</div>
+      </div>
+      <div class="teams-chat">
+        <div class="teams-chat-header"><div style="font-size:16px">#</div><div><div class="teams-chat-header-name">Performance</div><div class="teams-chat-header-status">Fund Accounting · 9 members</div></div></div>
+        <div class="teams-messages" id="messages">
+          <div class="msg visible" style="opacity:0.5;"><div style="flex:1;text-align:center;font-size:11px;color:var(--teams-text-light);padding:8px;">🔐 Jane Smith signed in via SSO (Azure AD) · MFA verified</div></div>
+        </div>
+        <div class="teams-input"><div class="teams-input-box"><div class="teams-input-text" id="inputText">Type a message…</div><div class="teams-input-send"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="flow-bridge">
+    <div class="flow-label-top">Connectivity Layer</div>
+    <div class="flow-arrow right" id="arrow-out"><svg width="20" height="10" viewBox="0 0 20 10"><path d="M0 5H14" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><path d="M11 2L16 5L11 8" stroke="currentColor" stroke-width="2" fill="none"/></svg>Identity + Query</div>
+    <div class="unify-cloud">
+      <div class="unify-cloud-logo"><svg width="56" height="12" viewBox="0 0 56 12"><path d="M 6 10 Q 16 1 26 10" stroke="#D9261C" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M 18 10 Q 30 0 42 10" stroke="#D9261C" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.45"/></svg><div class="unify-cloud-word">unify</div><div class="unify-cloud-sub">Connectivity Layer</div></div>
+      <div class="cloud-checks">
+        <div class="cloud-check" id="cc-1"><div class="cloud-check-icon">1</div>Verify identity token</div>
+        <div class="cloud-check" id="cc-2"><div class="cloud-check-icon">2</div>Validate IdP assertion</div>
+        <div class="cloud-check" id="cc-3"><div class="cloud-check-icon">3</div>Check entitlements</div>
+        <div class="cloud-check" id="cc-4"><div class="cloud-check-icon">4</div>Route to PosAnalytics</div>
+        <div class="cloud-check" id="cc-5"><div class="cloud-check-icon">5</div>Return response</div>
+      </div>
+    </div>
+    <div class="flow-arrow left" id="arrow-in"><svg width="20" height="10" viewBox="0 0 20 10"><path d="M20 5H6" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><path d="M9 2L4 5L9 8" stroke="currentColor" stroke-width="2" fill="none"/></svg>Result returned</div>
+  </div>
+  <div class="agent-panel">
+    <div class="agent-header"><div class="agent-type">AI Agent</div><div class="agent-name"><span class="emoji">📊</span> PositionAnalytics</div><div class="agent-desc">Analyzes fund performance vs. benchmark, calculates attribution, and identifies top stock contributors to return.</div></div>
+    <div class="agent-log" id="agentLog"></div>
+    <div class="agent-status" id="agentStatus"><div class="agent-status-dot"></div>Idle — waiting for request</div>
+  </div>
+</div>
+<div class="controls"><button class="btn-start" id="btnStart" onclick="startSimulation()">▶ &nbsp;Run Simulation</button><button class="btn-reset" onclick="location.reload()">↻ &nbsp;Reset</button></div>
+<script>
+const messages=document.getElementById('messages'),agentLog=document.getElementById('agentLog'),agentStatus=document.getElementById('agentStatus'),inputText=document.getElementById('inputText');
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+function addMsg(av,init,name,time,html,cls){const d=document.createElement('div');d.className='msg';d.innerHTML=`<div class="msg-avatar ${av}">${init}</div><div class="msg-body"><div class="msg-name">${name} <span>${time}</span></div><div class="msg-text ${cls}">${html}</div></div>`;messages.appendChild(d);messages.scrollTop=messages.scrollHeight;requestAnimationFrame(()=>d.classList.add('visible'))}
+function addTyping(){const d=document.createElement('div');d.className='msg';d.id='typing';d.innerHTML=`<div class="msg-avatar bot" style="font-size:9px;">U</div><div class="msg-body"><div class="msg-name" style="font-size:11px;color:var(--teams-text-light);">Unify is processing…</div><div class="typing-indicator visible"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>`;d.classList.add('visible');messages.appendChild(d);messages.scrollTop=messages.scrollHeight}
+function removeTyping(){const t=document.getElementById('typing');if(t)t.remove()}
+function addLog(time,html){const d=document.createElement('div');d.className='log-entry';d.innerHTML=`<div class="log-time">${time}</div><div class="log-content">${html}</div>`;agentLog.appendChild(d);agentLog.scrollTop=agentLog.scrollHeight;requestAnimationFrame(()=>d.classList.add('visible'))}
+function setCloudCheck(id,state){const el=document.getElementById(id);el.classList.remove('active','pass');el.classList.add(state);if(state==='pass')el.querySelector('.cloud-check-icon').textContent='✓'}
+function setAgentStatus(cls,text){agentStatus.className='agent-status '+cls;agentStatus.innerHTML=`<div class="agent-status-dot"></div>${text}`}
+
+const chartSVG=`<div class="chart-wrap"><div class="chart-legend"><span><span class="dot fund-dot"></span>Global Equity Fund</span><span><span class="dot bench-dot"></span>MSCI World Benchmark</span></div><svg width="100%" height="110" viewBox="0 0 300 110" style="display:block"><defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0176D3" stop-opacity="0.15"/><stop offset="100%" stop-color="#0176D3" stop-opacity="0"/></linearGradient></defs><text x="0" y="10" fill="#999" font-size="7" font-family="Barlow">+18%</text><text x="0" y="55" fill="#999" font-size="7" font-family="Barlow">+9%</text><text x="0" y="100" fill="#999" font-size="7" font-family="Barlow">0%</text><line x1="22" y1="10" x2="298" y2="10" stroke="#F0F0F0" stroke-width="0.5"/><line x1="22" y1="55" x2="298" y2="55" stroke="#F0F0F0" stroke-width="0.5"/><line x1="22" y1="100" x2="298" y2="100" stroke="#F0F0F0" stroke-width="0.5"/><path d="M22,100 L47,96 L72,88 L97,82 L122,74 L147,68 L172,58 L197,50 L222,42 L247,30 L272,24 L298,18" fill="url(#fg)" stroke="none"/><path d="M22,100 L47,96 L72,88 L97,82 L122,74 L147,68 L172,58 L197,50 L222,42 L247,30 L272,24 L298,18" fill="none" stroke="#0176D3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22,100 L47,97 L72,90 L97,86 L122,80 L147,76 L172,68 L197,62 L222,56 L247,48 L272,44 L298,36" fill="none" stroke="#DDDBDA" stroke-width="1.5" stroke-dasharray="4 3" stroke-linecap="round"/><circle cx="298" cy="18" r="3.5" fill="#0176D3"/><circle cx="298" cy="36" r="3" fill="#DDDBDA"/><text x="32" y="108" fill="#999" font-size="6" font-family="Barlow">Feb</text><text x="72" y="108" fill="#999" font-size="6" font-family="Barlow">Apr</text><text x="122" y="108" fill="#999" font-size="6" font-family="Barlow">Jun</text><text x="172" y="108" fill="#999" font-size="6" font-family="Barlow">Aug</text><text x="222" y="108" fill="#999" font-size="6" font-family="Barlow">Oct</text><text x="268" y="108" fill="#999" font-size="6" font-family="Barlow">Dec</text></svg><div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;margin-top:4px;"><span style="color:#0176D3;">Fund: +18.2%</span><span style="color:#706E6B;">Benchmark: +14.1%</span><span style="color:var(--green);font-weight:800;">Alpha: +4.1%</span></div></div><div style="margin-top:8px;font-size:11px;font-weight:700;color:var(--teams-text);">Top Stock Contributors to Return</div><table class="contrib-table"><thead><tr><th>Ticker</th><th>Name</th><th>Contribution</th><th>Weight</th></tr></thead><tbody><tr><td class="ticker">NVDA</td><td>NVIDIA Corp</td><td class="pos">+2.84%</td><td>6.2%</td></tr><tr><td class="ticker">MSFT</td><td>Microsoft Corp</td><td class="pos">+1.52%</td><td>5.8%</td></tr><tr><td class="ticker">AMZN</td><td>Amazon.com</td><td class="pos">+0.91%</td><td>4.1%</td></tr><tr><td class="ticker">AVGO</td><td>Broadcom Inc</td><td class="pos">+0.68%</td><td>2.9%</td></tr><tr><td class="ticker">TSLA</td><td>Tesla Inc</td><td class="neg">−0.42%</td><td>1.8%</td></tr></tbody></table>`;
+
+async function startSimulation(){
+  document.getElementById('btnStart').disabled=true;
+  inputText.textContent='@Unify Show me my fund performance vs benchmark over the last year with major stock contributors';
+  inputText.style.color='var(--teams-text)';await wait(1200);
+  inputText.textContent='Type a message…';inputText.style.color='';
+  addMsg('user','JS','Jane Smith','3:12 PM','@<span style="color:var(--red);font-weight:600;">Unify</span> Show me my fund\'s performance vs. benchmark over the last year with major stock contributors to return','user-bubble');
+  await wait(800);addTyping();document.getElementById('arrow-out').classList.add('visible');await wait(600);
+  setCloudCheck('cc-1','active');await wait(700);setCloudCheck('cc-1','pass');
+  setCloudCheck('cc-2','active');await wait(600);setCloudCheck('cc-2','pass');await wait(400);
+  setCloudCheck('cc-3','active');await wait(800);setCloudCheck('cc-3','pass');await wait(400);
+  setCloudCheck('cc-4','active');setAgentStatus('active','Receiving entitled request…');await wait(600);setCloudCheck('cc-4','pass');await wait(300);
+  addLog('15:12:01','<span class="highlight">REQUEST</span> received from Unify');await wait(400);
+  addLog('15:12:01','User: <span class="data">Jane Smith (Azure AD)</span>');await wait(300);
+  addLog('15:12:01','Entitlement: <span class="data">Fund Read — Global Equity ✓</span>');await wait(400);
+  setAgentStatus('active','Loading positions…');
+  addLog('15:12:02','Fund: <span class="highlight">Global Equity Fund</span>');await wait(500);
+  addLog('15:12:02','Benchmark: <span class="data">MSCI World</span>');await wait(400);
+  addLog('15:12:03','Period: <span class="data">Feb 2025 → Feb 2026</span>');await wait(400);
+  setAgentStatus('active','Calculating attribution…');
+  addLog('15:12:03','Loading 247 positions…');await wait(600);
+  addLog('15:12:04','Running return attribution…');await wait(700);
+  addLog('15:12:04','Fund return: <span class="success">+18.2%</span>');await wait(400);
+  addLog('15:12:05','Benchmark: <span class="data">+14.1%</span>');await wait(300);
+  addLog('15:12:05','Alpha: <span class="success">+4.1%</span>');await wait(400);
+  addLog('15:12:06','Top contributor: <span class="success">NVDA +2.84%</span>');await wait(300);
+  addLog('15:12:06','<span class="success">RESPONSE</span> sent to Unify');await wait(400);
+  setCloudCheck('cc-5','active');setAgentStatus('done','Complete — response delivered');
+  await wait(600);setCloudCheck('cc-5','pass');document.getElementById('arrow-in').classList.add('visible');await wait(500);
+  removeTyping();
+  addMsg('bot','U','Unify — PositionAnalytics Agent','3:12 PM',`<strong>Global Equity Fund</strong> — 1 Year Performance vs. MSCI World Benchmark${chartSVG}<div class="verified-badge">🔐 Identity verified · Entitlement checked · Audit logged</div>`,'bot-bubble');
+}
+</script>
+</body>
+</html>

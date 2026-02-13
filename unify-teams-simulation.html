@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unify — Teams User Journey Simulation</title>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700&family=Barlow:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teams-purple: #6264A7;
+    --teams-bg: #F5F5F5;
+    --teams-sidebar: #292929;
+    --teams-sidebar-hover: #3D3D3D;
+    --teams-white: #FFFFFF;
+    --teams-text: #242424;
+    --teams-text-light: #616161;
+    --teams-border: #E0E0E0;
+    --teams-chat-bg: #E8EBFA;
+    --blue: #003B70;
+    --blue-deep: #00264D;
+    --blue-dark: #001A36;
+    --blue-card: #002E5C;
+    --red: #D9261C;
+    --red-bright: #E8301F;
+    --white: #FFFFFF;
+    --gray-mid: #8FA3B8;
+    --green: #0D8F4E;
+    --green-light: #10B461;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', 'Barlow', sans-serif;
+    background: var(--blue-dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px;
+  }
+
+  .top-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--red);
+    z-index: 100;
+  }
+
+  /* ── Page header ── */
+  .page-header {
+    text-align: center;
+    padding: 28px 0 32px;
+    color: var(--white);
+  }
+
+  .page-header-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .page-header-word {
+    font-family: 'Barlow', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .page-header-badge {
+    font-family: 'Barlow', sans-serif;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: var(--red);
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  .page-title {
+    font-family: 'Barlow', sans-serif;
+    font-size: 20px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .page-title strong {
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  /* ═══════════════════════════════════════
+     MAIN LAYOUT: Teams + Flow + Agent
+  ═══════════════════════════════════════ */
+  .simulation {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    max-width: 1320px;
+    width: 100%;
+    min-height: 580px;
+  }
+
+  /* ═══════════════════════════════════════
+     TEAMS UI
+  ═══════════════════════════════════════ */
+  .teams-window {
+    flex: 0 0 460px;
+    background: var(--teams-white);
+    border-radius: 12px 0 0 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 24px rgba(0,0,0,0.3);
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Teams title bar */
+  .teams-titlebar {
+    height: 36px;
+    background: var(--teams-sidebar);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .teams-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #FF5F56;
+  }
+
+  .teams-dot:nth-child(2) { background: #FFBD2E; }
+  .teams-dot:nth-child(3) { background: #27C93F; }
+
+  .teams-titlebar-text {
+    flex: 1;
+    text-align: center;
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    font-weight: 600;
+  }
+
+  /* Teams top nav */
+  .teams-topnav {
+    height: 44px;
+    background: var(--teams-purple);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 16px;
+  }
+
+  .teams-topnav-icon {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.7);
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .teams-search {
+    flex: 1;
+    height: 28px;
+    background: rgba(255,255,255,0.15);
+    border: none;
+    border-radius: 4px;
+    padding: 0 12px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    outline: none;
+    font-family: inherit;
+  }
+
+  .teams-search::placeholder { color: rgba(255,255,255,0.4); }
+
+  .teams-user-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .teams-user-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #4F6D7A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: white;
+  }
+
+  /* Teams body */
+  .teams-body {
+    display: flex;
+    flex: 1;
+  }
+
+  /* Sidebar */
+  .teams-sidebar {
+    width: 56px;
+    background: var(--teams-sidebar);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 0;
+    gap: 4px;
+  }
+
+  .teams-sidebar-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-size: 16px;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .teams-sidebar-icon:hover {
+    background: var(--teams-sidebar-hover);
+  }
+
+  .teams-sidebar-icon.active {
+    background: var(--teams-sidebar-hover);
+    color: var(--white);
+  }
+
+  .teams-sidebar-icon.active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 3px;
+    height: 20px;
+    background: var(--teams-purple);
+    border-radius: 0 2px 2px 0;
+  }
+
+  /* Channel list */
+  .teams-channels {
+    width: 200px;
+    background: #F0F0F0;
+    border-right: 1px solid var(--teams-border);
+    padding: 12px 0;
+    overflow: hidden;
+  }
+
+  .teams-channel-header {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--teams-text-light);
+    padding: 8px 16px 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .teams-channel-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 16px;
+    font-size: 13px;
+    color: var(--teams-text);
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+
+  .teams-channel-item:hover { background: rgba(0,0,0,0.04); }
+
+  .teams-channel-item.active {
+    background: rgba(98,100,167,0.1);
+    font-weight: 600;
+    color: var(--teams-purple);
+  }
+
+  .teams-channel-item .ch-icon {
+    font-size: 14px;
+    opacity: 0.5;
+  }
+
+  .teams-channel-item.active .ch-icon { opacity: 1; }
+
+  /* Chat area */
+  .teams-chat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--teams-white);
+  }
+
+  .teams-chat-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--teams-border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .teams-chat-header-icon {
+    font-size: 16px;
+  }
+
+  .teams-chat-header-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--teams-text);
+  }
+
+  .teams-chat-header-status {
+    font-size: 11px;
+    color: var(--teams-text-light);
+  }
+
+  /* Messages */
+  .teams-messages {
+    flex: 1;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+  }
+
+  .msg {
+    display: flex;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.4s, transform 0.4s;
+  }
+
+  .msg.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .msg-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+    color: white;
+  }
+
+  .msg-avatar.user { background: #4F6D7A; }
+  .msg-avatar.bot { background: var(--red); }
+
+  .msg-body {
+    flex: 1;
+  }
+
+  .msg-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--teams-text);
+    margin-bottom: 2px;
+  }
+
+  .msg-name span {
+    font-weight: 400;
+    color: var(--teams-text-light);
+    font-size: 11px;
+    margin-left: 6px;
+  }
+
+  .msg-text {
+    font-size: 13px;
+    color: var(--teams-text);
+    line-height: 1.5;
+    padding: 8px 12px;
+    border-radius: 4px 12px 12px 12px;
+    max-width: 100%;
+  }
+
+  .msg-text.user-bubble {
+    background: var(--teams-chat-bg);
+  }
+
+  .msg-text.bot-bubble {
+    background: #F0F0F0;
+    border: 1px solid var(--teams-border);
+  }
+
+  .msg-text .trade-result {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 12px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--teams-border);
+    font-size: 12px;
+  }
+
+  .msg-text .trade-result dt {
+    color: var(--teams-text-light);
+    font-weight: 600;
+  }
+
+  .msg-text .trade-result dd {
+    font-weight: 600;
+    color: var(--teams-text);
+  }
+
+  .msg-text .trade-result dd.settled {
+    color: var(--green);
+  }
+
+  .msg-text .verified-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(13,143,78,0.1);
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-top: 8px;
+  }
+
+  /* Typing indicator */
+  .typing-indicator {
+    display: flex;
+    gap: 4px;
+    padding: 8px 12px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .typing-indicator.visible { opacity: 1; }
+
+  .typing-indicator .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--teams-text-light);
+    animation: typingBounce 1.2s infinite;
+  }
+
+  .typing-indicator .dot:nth-child(2) { animation-delay: 0.15s; }
+  .typing-indicator .dot:nth-child(3) { animation-delay: 0.3s; }
+
+  @keyframes typingBounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.3; }
+    30% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  /* Input bar */
+  .teams-input {
+    padding: 12px 16px;
+    border-top: 1px solid var(--teams-border);
+  }
+
+  .teams-input-box {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--teams-border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    gap: 8px;
+    background: var(--teams-white);
+  }
+
+  .teams-input-text {
+    flex: 1;
+    font-size: 13px;
+    color: var(--teams-text-light);
+    font-family: inherit;
+  }
+
+  .teams-input-send {
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    background: var(--teams-purple);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  /* ═══════════════════════════════════════
+     FLOW BRIDGE (center)
+  ═══════════════════════════════════════ */
+  .flow-bridge {
+    flex: 0 0 340px;
+    background: var(--blue-deep);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Pipe visual */
+  .flow-bridge::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: rgba(255,255,255,0.04);
+    z-index: 0;
+  }
+
+  .flow-label-top {
+    font-family: 'Barlow', sans-serif;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 20px;
+    z-index: 1;
+  }
+
+  /* Unify cloud node */
+  .unify-cloud {
+    width: 220px;
+    background: var(--blue-dark);
+    border: 2px solid rgba(217,38,28,0.3);
+    border-radius: 20px;
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 60px rgba(217,38,28,0.08);
+  }
+
+  .unify-cloud-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .unify-cloud-word {
+    font-family: 'Barlow', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  .unify-cloud-sub {
+    font-family: 'Barlow', sans-serif;
+    font-size: 7px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+
+  /* Check items inside cloud */
+  .cloud-checks {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .cloud-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray-mid);
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.05);
+    opacity: 0.4;
+    transition: all 0.4s;
+  }
+
+  .cloud-check.active {
+    opacity: 1;
+    color: var(--white);
+  }
+
+  .cloud-check.pass {
+    border-color: rgba(13,143,78,0.3);
+    background: rgba(13,143,78,0.08);
+    color: var(--green-light);
+  }
+
+  .cloud-check-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 800;
+    background: rgba(255,255,255,0.06);
+    flex-shrink: 0;
+    transition: background 0.4s;
+  }
+
+  .cloud-check.pass .cloud-check-icon {
+    background: var(--green);
+    color: var(--white);
+  }
+
+  /* Animated data packet */
+  .packet-track {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .flying-packet {
+    position: absolute;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    opacity: 0;
+  }
+
+  .flying-packet.identity {
+    background: var(--red);
+    color: var(--white);
+  }
+
+  .flying-packet.query {
+    background: var(--blue);
+    color: var(--white);
+  }
+
+  .flying-packet.result {
+    background: var(--green);
+    color: var(--white);
+  }
+
+  /* Flow arrows */
+  .flow-arrow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    z-index: 1;
+    margin: 16px 0;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .flow-arrow.visible { opacity: 1; }
+  .flow-arrow.right { color: var(--red); }
+  .flow-arrow.left { color: var(--green-light); }
+
+  .flow-arrow svg { opacity: 0.6; }
+
+  /* ═══════════════════════════════════════
+     AGENT PANEL (right)
+  ═══════════════════════════════════════ */
+  .agent-panel {
+    flex: 0 0 280px;
+    background: var(--blue-card);
+    border-radius: 0 12px 12px 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 0 2px 24px rgba(0,0,0,0.3);
+    position: relative;
+    z-index: 2;
+  }
+
+  .agent-header {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .agent-type {
+    font-family: 'Barlow', sans-serif;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 6px;
+  }
+
+  .agent-name {
+    font-family: 'Barlow', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .agent-name .emoji { font-size: 22px; }
+
+  .agent-desc {
+    font-family: 'Barlow', sans-serif;
+    font-size: 11px;
+    color: var(--gray-mid);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  /* Agent log */
+  .agent-log {
+    flex: 1;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+  }
+
+  .log-entry {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    opacity: 0;
+    transform: translateX(10px);
+    transition: all 0.4s;
+  }
+
+  .log-entry.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .log-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--gray-mid);
+    opacity: 0.5;
+    white-space: nowrap;
+    padding-top: 2px;
+    min-width: 52px;
+  }
+
+  .log-content {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    line-height: 1.5;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .log-content .highlight { color: var(--red-bright); font-weight: 600; }
+  .log-content .success { color: var(--green-light); font-weight: 600; }
+  .log-content .data { color: var(--gray-mid); }
+
+  /* Agent status bar */
+  .agent-status {
+    padding: 12px 20px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray-mid);
+    transition: color 0.4s;
+  }
+
+  .agent-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gray-mid);
+    transition: background 0.4s;
+  }
+
+  .agent-status.active { color: var(--red-bright); }
+  .agent-status.active .agent-status-dot { background: var(--red); animation: statusPulse 1s infinite; }
+  .agent-status.done { color: var(--green-light); }
+  .agent-status.done .agent-status-dot { background: var(--green); animation: none; }
+
+  @keyframes statusPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* ── Controls ── */
+  .controls {
+    text-align: center;
+    padding: 28px 0 0;
+  }
+
+  .btn-start {
+    padding: 14px 40px;
+    border-radius: 8px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    background: var(--red);
+    color: var(--white);
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-start:hover {
+    background: var(--red-bright);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(217,38,28,0.3);
+  }
+
+  .btn-start:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .btn-reset {
+    padding: 14px 32px;
+    border-radius: 8px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 2px solid rgba(255,255,255,0.12);
+    background: transparent;
+    color: var(--white);
+    margin-left: 12px;
+    transition: all 0.2s;
+  }
+
+  .btn-reset:hover {
+    border-color: var(--red);
+    background: rgba(217,38,28,0.06);
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar"></div>
+
+<div class="page-header">
+  <div class="page-header-logo">
+    <svg width="60" height="12" viewBox="0 0 60 12">
+      <path d="M 6 10 Q 16 1 26 10" stroke="#D9261C" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M 18 10 Q 30 0 42 10" stroke="#D9261C" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.45"/>
+    </svg>
+    <div class="page-header-word">unify</div>
+    <div class="page-header-badge">Live Journey</div>
+  </div>
+  <div class="page-title"><strong>Trade Status Query</strong> — end-to-end through Microsoft Teams</div>
+</div>
+
+<div class="simulation">
+
+  <!-- ═══ TEAMS WINDOW ═══ -->
+  <div class="teams-window">
+    <div class="teams-titlebar">
+      <div class="teams-dot"></div>
+      <div class="teams-dot"></div>
+      <div class="teams-dot"></div>
+      <div class="teams-titlebar-text">Microsoft Teams</div>
+    </div>
+    <div class="teams-topnav">
+      <div class="teams-topnav-icon">☰</div>
+      <input class="teams-search" placeholder="Search or type a command" readonly />
+      <div class="teams-user-pill">
+        <div class="teams-user-avatar">JS</div>
+      </div>
+    </div>
+    <div class="teams-body">
+      <div class="teams-sidebar">
+        <div class="teams-sidebar-icon">💬</div>
+        <div class="teams-sidebar-icon active">👥</div>
+        <div class="teams-sidebar-icon">📅</div>
+        <div class="teams-sidebar-icon">📞</div>
+        <div class="teams-sidebar-icon">📁</div>
+        <div class="teams-sidebar-icon">⋯</div>
+      </div>
+      <div class="teams-channels">
+        <div class="teams-channel-header">Global Markets</div>
+        <div class="teams-channel-item"><span class="ch-icon">#</span> General</div>
+        <div class="teams-channel-item active"><span class="ch-icon">#</span> Trade Ops</div>
+        <div class="teams-channel-item"><span class="ch-icon">#</span> Settlements</div>
+        <div class="teams-channel-item"><span class="ch-icon">#</span> Risk Alerts</div>
+        <div class="teams-channel-header" style="margin-top:12px">Apps</div>
+        <div class="teams-channel-item" style="color:var(--red);font-weight:700;"><span class="ch-icon" style="opacity:1;color:var(--red);">⬡</span> Unify</div>
+      </div>
+      <div class="teams-chat">
+        <div class="teams-chat-header">
+          <div class="teams-chat-header-icon">#</div>
+          <div>
+            <div class="teams-chat-header-name">Trade Ops</div>
+            <div class="teams-chat-header-status">Global Markets · 14 members</div>
+          </div>
+        </div>
+        <div class="teams-messages" id="messages">
+          <!-- System message -->
+          <div class="msg visible" style="opacity:0.5;">
+            <div style="flex:1;text-align:center;font-size:11px;color:var(--teams-text-light);padding:8px;">
+              🔐 Jane Smith signed in via SSO (Azure AD) · MFA verified
+            </div>
+          </div>
+        </div>
+        <div class="teams-input">
+          <div class="teams-input-box">
+            <div class="teams-input-text" id="inputText">Type a message…</div>
+            <div class="teams-input-send">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ FLOW BRIDGE ═══ -->
+  <div class="flow-bridge">
+    <div class="flow-label-top">Connectivity Layer</div>
+
+    <div class="flow-arrow right" id="arrow-out">
+      <svg width="20" height="10" viewBox="0 0 20 10"><path d="M0 5H14" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><path d="M11 2L16 5L11 8" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      Identity + Query
+    </div>
+
+    <div class="unify-cloud">
+      <div class="unify-cloud-logo">
+        <svg width="56" height="12" viewBox="0 0 56 12">
+          <path d="M 6 10 Q 16 1 26 10" stroke="#D9261C" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M 18 10 Q 30 0 42 10" stroke="#D9261C" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.45"/>
+        </svg>
+        <div class="unify-cloud-word">unify</div>
+        <div class="unify-cloud-sub">Connectivity Layer</div>
+      </div>
+      <div class="cloud-checks">
+        <div class="cloud-check" id="cc-1">
+          <div class="cloud-check-icon">1</div>
+          Verify identity token
+        </div>
+        <div class="cloud-check" id="cc-2">
+          <div class="cloud-check-icon">2</div>
+          Validate IdP assertion
+        </div>
+        <div class="cloud-check" id="cc-3">
+          <div class="cloud-check-icon">3</div>
+          Check entitlements
+        </div>
+        <div class="cloud-check" id="cc-4">
+          <div class="cloud-check-icon">4</div>
+          Route to TradeQuery
+        </div>
+        <div class="cloud-check" id="cc-5">
+          <div class="cloud-check-icon">5</div>
+          Return response
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-arrow left" id="arrow-in">
+      <svg width="20" height="10" viewBox="0 0 20 10"><path d="M20 5H6" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><path d="M9 2L4 5L9 8" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      Result returned
+    </div>
+  </div>
+
+  <!-- ═══ AGENT PANEL ═══ -->
+  <div class="agent-panel">
+    <div class="agent-header">
+      <div class="agent-type">AI Agent</div>
+      <div class="agent-name"><span class="emoji">🤖</span> TradeQuery</div>
+      <div class="agent-desc">Queries trade management systems for settlement status, positions, and counterparty confirmations.</div>
+    </div>
+    <div class="agent-log" id="agentLog">
+      <!-- Log entries injected by JS -->
+    </div>
+    <div class="agent-status" id="agentStatus">
+      <div class="agent-status-dot"></div>
+      Idle — waiting for request
+    </div>
+  </div>
+
+</div>
+
+<div class="controls">
+  <button class="btn-start" id="btnStart" onclick="startSimulation()">▶ &nbsp;Run Simulation</button>
+  <button class="btn-reset" onclick="location.reload()">↻ &nbsp;Reset</button>
+</div>
+
+<script>
+const messages = document.getElementById('messages');
+const agentLog = document.getElementById('agentLog');
+const agentStatus = document.getElementById('agentStatus');
+const inputText = document.getElementById('inputText');
+
+function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function addMsg(avatar, initials, name, time, html, bubbleClass) {
+  const div = document.createElement('div');
+  div.className = 'msg';
+  div.innerHTML = `
+    <div class="msg-avatar ${avatar}">${initials}</div>
+    <div class="msg-body">
+      <div class="msg-name">${name} <span>${time}</span></div>
+      <div class="msg-text ${bubbleClass}">${html}</div>
+    </div>`;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+  requestAnimationFrame(() => div.classList.add('visible'));
+}
+
+function addTyping() {
+  const div = document.createElement('div');
+  div.className = 'msg';
+  div.id = 'typing';
+  div.innerHTML = `
+    <div class="msg-avatar bot" style="font-size:9px;">U</div>
+    <div class="msg-body">
+      <div class="msg-name" style="font-size:11px;color:var(--teams-text-light);">Unify is processing…</div>
+      <div class="typing-indicator visible"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    </div>`;
+  div.classList.add('visible');
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+function addLog(time, html) {
+  const div = document.createElement('div');
+  div.className = 'log-entry';
+  div.innerHTML = `<div class="log-time">${time}</div><div class="log-content">${html}</div>`;
+  agentLog.appendChild(div);
+  agentLog.scrollTop = agentLog.scrollHeight;
+  requestAnimationFrame(() => div.classList.add('visible'));
+}
+
+function setCloudCheck(id, state) {
+  const el = document.getElementById(id);
+  el.classList.remove('active', 'pass');
+  if (state === 'active') el.classList.add('active');
+  if (state === 'pass') el.classList.add('pass');
+  if (state === 'pass') el.querySelector('.cloud-check-icon').textContent = '✓';
+}
+
+function setAgentStatus(cls, text) {
+  agentStatus.className = 'agent-status ' + cls;
+  agentStatus.innerHTML = `<div class="agent-status-dot"></div>${text}`;
+}
+
+async function startSimulation() {
+  document.getElementById('btnStart').disabled = true;
+
+  // 1. User types message
+  inputText.textContent = '@Unify Can you give me a status of Trade ID 123 for portfolio ABC?';
+  inputText.style.color = 'var(--teams-text)';
+  await wait(1200);
+
+  // 2. Message appears in chat
+  inputText.textContent = 'Type a message…';
+  inputText.style.color = '';
+  addMsg('user', 'JS', 'Jane Smith', '2:34 PM',
+    '@<span style="color:var(--red);font-weight:600;">Unify</span> Can you give me a status of Trade ID 123 for portfolio ABC?',
+    'user-bubble');
+  await wait(800);
+
+  // 3. Typing indicator
+  addTyping();
+  document.getElementById('arrow-out').classList.add('visible');
+  await wait(600);
+
+  // 4. Unify cloud — identity verification
+  setCloudCheck('cc-1', 'active');
+  await wait(700);
+  setCloudCheck('cc-1', 'pass');
+
+  setCloudCheck('cc-2', 'active');
+  await wait(600);
+  setCloudCheck('cc-2', 'pass');
+  await wait(400);
+
+  // 5. Entitlement check
+  setCloudCheck('cc-3', 'active');
+  await wait(800);
+  setCloudCheck('cc-3', 'pass');
+  await wait(400);
+
+  // 6. Route to agent
+  setCloudCheck('cc-4', 'active');
+  setAgentStatus('active', 'Receiving entitled request…');
+  await wait(600);
+  setCloudCheck('cc-4', 'pass');
+  await wait(300);
+
+  // 7. Agent processing
+  addLog('14:34:01', '<span class="highlight">REQUEST</span> received from Unify');
+  await wait(400);
+  addLog('14:34:01', 'User: <span class="data">Jane Smith (Azure AD)</span>');
+  await wait(300);
+  addLog('14:34:01', 'Entitlement: <span class="data">Trade Read — Portfolio ABC ✓</span>');
+  await wait(400);
+
+  setAgentStatus('active', 'Querying trade system…');
+  addLog('14:34:02', 'Querying TMS for <span class="highlight">Trade ID 123</span>');
+  await wait(600);
+  addLog('14:34:02', 'Portfolio: <span class="data">ABC</span>');
+  await wait(500);
+  addLog('14:34:03', 'Trade found. Fetching settlement data…');
+  await wait(700);
+  addLog('14:34:03', '<span class="success">SETTLED</span> — Feb 11, 2026');
+  await wait(400);
+  addLog('14:34:03', 'Counterparty: <span class="success">Confirmed</span>');
+  await wait(300);
+  addLog('14:34:04', '<span class="success">RESPONSE</span> sent to Unify');
+  await wait(400);
+
+  // 8. Unify returns response
+  setCloudCheck('cc-5', 'active');
+  setAgentStatus('done', 'Complete — response delivered');
+  await wait(600);
+  setCloudCheck('cc-5', 'pass');
+  document.getElementById('arrow-in').classList.add('visible');
+  await wait(500);
+
+  // 9. Remove typing, show response in Teams
+  removeTyping();
+  addMsg('bot', 'U', 'Unify — TradeQuery Agent', '2:34 PM',
+    `<strong>Trade ID 123</strong> for Portfolio ABC has <strong style="color:var(--green);">settled today as expected</strong>.
+    <dl class="trade-result">
+      <dt>Trade ID</dt><dd>123</dd>
+      <dt>Portfolio</dt><dd>ABC</dd>
+      <dt>Status</dt><dd class="settled">✓ Settled</dd>
+      <dt>Settlement Date</dt><dd>Feb 11, 2026</dd>
+      <dt>Counterparty</dt><dd class="settled">Confirmed</dd>
+    </dl>
+    <div class="verified-badge">🔐 Identity verified · Entitlement checked · Audit logged</div>`,
+    'bot-bubble');
+}
+</script>
+
+</body>
+</html>
